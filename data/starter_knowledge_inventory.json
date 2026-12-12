@@ -1,0 +1,478 @@
+{
+  "schema_version": "ssr-living-inventory-v1.0",
+  "generated_at": "2026-12-10",
+  "epistemic_charter": "SSR does not declare external claims true upon ingestion. All external items enter with claim_truth='not_assessed' and epistemic_modality='reported' until independently reproduced locally.",
+  "hardware_envelope": {
+    "cpu": "16-core consumer desktop CPU (AVX2/VNNI, 8 P-cores + 8 E-cores)",
+    "ram_gb": 48,
+    "gpu": "12 GB consumer CUDA GPU (Ada Lovelace class, 504 GB/s)",
+    "active_local_ssd": "Local NVMe hot cache + SATA SSD workspace",
+    "cold_smb_archives": "Optional read-only offline archive storage (configured via ANSWER_MOE_ZIM_PATH)"
+  },
+  "local_asset_registry": [
+    {
+      "asset_id": "LOCAL-SILO-THELIBRARY",
+      "name": "SSR TheLibrary",
+      "path": "$ANSWER_MOE_THELIBRARY_DB",
+      "status": "active_canonical_archive",
+      "verified_counts": {
+        "indexed_cards": 674,
+        "domains": 9,
+        "subdomains": 73,
+        "cas_sha256_objects": 432,
+        "passing_tests": "22/22 pytest"
+      },
+      "role_in_target_system": "Canonical immutable CAS primary-source store & non-claiming research card spec",
+      "last_verified_at": "2026-12-10"
+    },
+    {
+      "asset_id": "LOCAL-SILO-RSI-DB",
+      "name": "Veritas-RSI Knowledge DB & dream_rsi",
+      "path": "$ANSWER_MOE_RSI_DB",
+      "status": "active_federation_source",
+      "verified_counts": {
+        "assets_fts5": 232,
+        "claims": 1038,
+        "sha256_receipts": 270,
+        "relations": 2273,
+        "tabu_constraints": 16
+      },
+      "reusable_modules": [
+        "src/dream_rsi/inventory/agent_tools.py (3-Tier Pyramid)",
+        "src/dream_rsi/provenance/evidence_cli.py (7-State Epistemic CLI)",
+        "src/dream_rsi/provenance/mcp_truth_server.py",
+        "src/dream_rsi/provenance/contradiction_hunter.py",
+        "src/dream_rsi/provenance/anti_confabulation.py",
+        "src/dream_rsi/decision/council.py (PhaseBoundaryDetector + Skeptic Seat)",
+        "src/dream_rsi/inventory/dynamic_tabu.py"
+      ],
+      "drift_hazard": "Quarantine stale 6-row duplicate configured via $ANSWER_MOE_QUARANTINED_RSI_DB",
+      "last_verified_at": "2026-12-10"
+    },
+    {
+      "asset_id": "LOCAL-SILO-FORT-KNOX",
+      "name": "Fort Knox Durable Truth Vault & Offline Wikipedia ZIM",
+      "path": "$ANSWER_MOE_FORT_KNOX_DIR",
+      "status": "active_federation_source",
+      "verified_counts": {
+        "seed_claims_jsonl": 270,
+        "retraction_tombstones": 2,
+        "registered_sources": 426,
+        "kg_nodes": 817,
+        "kg_edges": 1183,
+        "offline_wikipedia_zim_gb": 52.7,
+        "passing_tests": "88/88 pytest"
+      },
+      "reusable_modules": [
+        "fort_knox/api.py (Token-guarded TruthAPI + libzim)",
+        "fort_knox/consumer/council.py (Physical hard bounds)",
+        "fort_knox/consumer/nad_harness.py (Next-Attempt Delta harness)"
+      ],
+      "last_verified_at": "2026-12-10"
+    }
+  ],
+  "researcher_and_lab_profiles": [
+    {
+      "entity_id": "PROF-TONGYI-DEEPRESEARCH",
+      "name": "Alibaba Tongyi Lab (Guoxin Chen, Kuan Li, Yong Jiang et al.)",
+      "pillar": "agentic_moe_deep_research",
+      "watch_urls": [
+        "https://github.com/Alibaba-NLP/DeepResearch",
+        "https://huggingface.co/Alibaba-NLP/Tongyi-DeepResearch-30B-A3B",
+        "https://arxiv.org/abs/2510.24701",
+        "https://arxiv.org/abs/2511.07327"
+      ],
+      "license": "Apache-2.0",
+      "borrow_pattern": "IterResearch Markovian state reconstruction (2,048-turn coherent research without mono-context rot) + local 30.5B/3.3B active MoE weights",
+      "hardware_fit_4070_super": "Hybrid GPU+RAM (~18-19 GB Q4 GGUF via llama.cpp --n-cpu-moe; ~20-40 tok/s)",
+      "target_module": ["M3", "M4"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-11-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 90
+    },
+    {
+      "entity_id": "PROF-AI2-ASTA-OPENSCHOLAR",
+      "name": "Allen Institute for AI / UW (Peter Jansen, Daniel Weld, Akari Asai, Hannaneh Hajishirzi, Kyle Lo)",
+      "pillar": "agentic_moe_deep_research",
+      "watch_urls": [
+        "https://github.com/allenai/asta-theorizer",
+        "https://github.com/allenai/asta-plugins",
+        "https://asta-tools.allen.ai/mcp/v1",
+        "https://github.com/AkariAsai/OpenScholar",
+        "https://arxiv.org/abs/2601.16282"
+      ],
+      "license": "Apache-2.0",
+      "borrow_pattern": "Query-specific (Law, Scope, Evidence) theory tuples + live 200M-paper Semantic Scholar MCP outer ring + OpenScholar-8B iterative citation verification",
+      "hardware_fit_4070_super": "Asta MCP is 0 GB local; OpenScholar-8B + Reranker fit in ~7-9 GB VRAM (do NOT mirror 45M-paper datastore locally)",
+      "target_module": ["M1", "M4", "M5"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2026-02-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-FUTUREHOUSE-PAPERQA2",
+      "name": "FutureHouse / Edison Scientific (Andrew D. White, Sam Rodriques, Michael Skarlinski)",
+      "pillar": "epistemic_synthesis",
+      "watch_urls": [
+        "https://github.com/Future-House/paper-qa",
+        "https://github.com/Future-House/robin",
+        "https://arxiv.org/abs/2409.13740",
+        "https://arxiv.org/abs/2505.13400"
+      ],
+      "license": "Apache-2.0",
+      "borrow_pattern": "RCS query-conditioned chunk summarization/scoring + citation-graph contradiction pass + live Crossref/retraction lookup + Crow/Finch decoupled loop",
+      "hardware_fit_4070_super": "Runs cleanly over local 8B-14B or 30B-A3B MoE via OpenAI-compatible llama-server",
+      "target_module": ["M4", "M5"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-05-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-BERKELEY-GEPA-DSPY",
+      "name": "GEPA / DSPy Team (Lakshya Agrawal, Omar Khattab, Matei Zaharia, Ion Stoica)",
+      "pillar": "self_improvement_evals",
+      "watch_urls": [
+        "https://github.com/gepa-ai/gepa",
+        "https://github.com/stanfordnlp/dspy",
+        "https://arxiv.org/abs/2507.19457"
+      ],
+      "license": "MIT",
+      "borrow_pattern": "Reflective text-space trajectory mutation + Pareto frontier archive (optimize_anything) beating GRPO RL at 35x fewer rollouts; direct optimizer for Fort Knox NAD harness",
+      "hardware_fit_4070_super": "Pure Python orchestration over local or cloud models; runs 100-300 local evals overnight",
+      "target_module": ["M7"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-07-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-STANFORD-COSTORM",
+      "name": "Stanford OVAL (Yijia Shao, Monica S. Lam)",
+      "pillar": "agentic_moe_deep_research",
+      "watch_urls": [
+        "https://github.com/stanford-oval/storm",
+        "https://arxiv.org/abs/2408.15232"
+      ],
+      "license": "MIT",
+      "borrow_pattern": "Perspective-guided multi-persona questioning + Roundtable Moderator + hierarchical Mind Map exposing unknown unknowns",
+      "hardware_fit_4070_super": "Lightweight Python orchestration over local/cloud LLM endpoints",
+      "target_module": ["M4", "M6"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2024-08-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 180
+    },
+    {
+      "entity_id": "PROF-ZEP-GRAPHITI",
+      "name": "Zep AI (Preston Rasmussen, Daniel Chalef et al.)",
+      "pillar": "epistemic_memory",
+      "watch_urls": [
+        "https://github.com/getzep/graphiti",
+        "https://arxiv.org/abs/2501.13956"
+      ],
+      "license": "Apache-2.0",
+      "borrow_pattern": "4-timestamp bi-temporal edge invalidation (valid_at, invalid_at, created_at, expired_at) + hybrid entity resolution (port schema directly into SQLite, skip Neo4j JVM)",
+      "hardware_fit_4070_super": "Zero extra DB ops when ported to SQLite + sqlite-vec on V:",
+      "target_module": ["M0", "M6"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-01-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-HINDSIGHT-AI",
+      "name": "Hindsight AI / Virginia Tech (Chris Latimer, Naren Ramakrishnan et al.)",
+      "pillar": "epistemic_memory",
+      "watch_urls": [
+        "https://github.com/hindsightai/hindsight",
+        "https://arxiv.org/abs/2512.12818"
+      ],
+      "license": "MIT",
+      "borrow_pattern": "4 epistemically segregated networks (World/Experience/Observation/Opinion+confidence) + TEMPR 4-way parallel recall + CARA Reflect loop",
+      "hardware_fit_4070_super": "Runs locally via embedded pg0 or ported directly to SQLite + sqlite-vec",
+      "target_module": ["M0", "M6", "M7"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-12-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-OSU-HIPPORAG2",
+      "name": "OSU NLP Group (Bernal Jimenez Gutierrez, Yu Su)",
+      "pillar": "epistemic_memory",
+      "watch_urls": [
+        "https://github.com/OSU-NLP-Group/HippoRAG",
+        "https://arxiv.org/abs/2502.14802"
+      ],
+      "license": "MIT",
+      "borrow_pattern": "Dual-node (Phrase + Raw Passage) KG + online recognition filter + in-memory Personalized PageRank (<20 ms CPU) invoked strictly for multi-hop associative recall",
+      "hardware_fit_4070_super": "<1 GB RAM, <20 ms sparse PPR on i9-12900K CPU",
+      "target_module": ["M1", "M7"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-02-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 180
+    },
+    {
+      "entity_id": "PROF-MSR-CLAIMIFY",
+      "name": "Microsoft Research (Dasha Metropolitansky, Jonathan Larson)",
+      "pillar": "epistemic_synthesis",
+      "watch_urls": [
+        "https://arxiv.org/abs/2502.10855",
+        "https://www.microsoft.com/en-us/research/blog/claimify-extracting-high-quality-claims-from-language-model-outputs/"
+      ],
+      "license": "Published ACL 2025 specification",
+      "borrow_pattern": "3-stage Selection -> Disambiguation (with explicit ABSTENTION on unresolvable ambiguity) -> Atomic Decomposition",
+      "hardware_fit_4070_super": "3 sequential structured prompts on local 8B-14B or 30B-A3B overnight",
+      "target_module": ["M5"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-02-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 180
+    },
+    {
+      "entity_id": "PROF-JOEL-CHAN-DISCOURSE",
+      "name": "Joel Chan (UMD) & Discourse Graphs Consortium",
+      "pillar": "epistemic_memory",
+      "watch_urls": [
+        "https://github.com/DiscourseGraphs/discourse-graph",
+        "https://discoursegraphs.com"
+      ],
+      "license": "Apache-2.0 / CC-BY-4.0",
+      "borrow_pattern": "QCES+C synthesis grammar (Question -> Claim -> Evidence -> Source + Caveat) with Obsidian plugin bridging agent DB and human decision-making",
+      "hardware_fit_4070_super": "Pure Markdown + Obsidian; negligible local footprint",
+      "target_module": ["M0", "M6"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-01-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 180
+    },
+    {
+      "entity_id": "PROF-LETTA-SLEEPTIME",
+      "name": "Letta / UC Berkeley Sky Lab (Charles Packer, Sarah Wooders, Ion Stoica)",
+      "pillar": "epistemic_memory",
+      "watch_urls": [
+        "https://github.com/letta-ai/letta",
+        "https://github.com/letta-ai/sleep-time-compute",
+        "https://arxiv.org/abs/2504.13171"
+      ],
+      "license": "Apache-2.0 / MIT",
+      "borrow_pattern": "Offline Sleep-Time Compute memory consolidation on idle local GPU (~5x lower test-time compute) + Git-backed MemFS Context Repositories",
+      "hardware_fit_4070_super": "Ideal for overnight idle RTX 4070 SUPER runs committing to Git on V:",
+      "target_module": ["M6", "M7"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2025-04-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-WILLISON-GARCIA-SQLITE",
+      "name": "Simon Willison & Alex Garcia",
+      "pillar": "local_first_knowledge",
+      "watch_urls": [
+        "https://github.com/simonw/datasette",
+        "https://github.com/simonw/sqlite-utils",
+        "https://github.com/asg017/sqlite-vec",
+        "https://simonwillison.net"
+      ],
+      "license": "Apache-2.0 / MIT",
+      "borrow_pattern": "Single-file SQLite federation (ATTACH + sqlite-vec + v4 migrations) + instant Datasette read-only visual workbench + Red/Green TDD agentic discipline",
+      "hardware_fit_4070_super": "<100 MB RAM, sub-15 ms local NVMe queries",
+      "target_module": ["M1", "M6"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2026-06-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 180
+    },
+    {
+      "entity_id": "PROF-KARPATHY-TOBI-WIKI-QMD",
+      "name": "Andrej Karpathy & Tobias Lutke (tobi/qmd)",
+      "pillar": "local_first_knowledge",
+      "watch_urls": [
+        "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
+        "https://github.com/karpathy/autoresearch",
+        "https://github.com/tobi/qmd"
+      ],
+      "license": "MIT",
+      "borrow_pattern": "LLM Wiki 3-layer compiler (CAS Raw -> Compiled Wiki -> Ingest/Query/Lint) + autoresearch read-only oracle & git ratchet + tobi/qmd <2 GB VRAM BM25+Vector+RRF+0.6B Reranker MCP",
+      "hardware_fit_4070_super": "qmd runs always-hot in <2 GB VRAM leaving 10 GB free on RTX 4070 SUPER",
+      "target_module": ["M1", "M6", "M7"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2026-04-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 90
+    },
+    {
+      "entity_id": "PROF-MODULAR-HARNESS-PIONEERS",
+      "name": "Dex Horthy (HumanLayer), Mitchell Hashimoto, Samuel Colvin (Pydantic), Hamel Husain, Shreya Shankar, Eugene Yan, UK AISI",
+      "pillar": "modular_ai_engineering",
+      "watch_urls": [
+        "https://github.com/humanlayer/12-factor-agents",
+        "https://mitchellh.com/writing/my-ai-adoption-journey",
+        "https://github.com/pydantic/pydantic-ai",
+        "https://github.com/github/spec-kit",
+        "https://github.com/schemathesis/schemathesis",
+        "https://github.com/UKGovernmentBEIS/inspect_ai"
+      ],
+      "license": "MIT / Apache-2.0",
+      "borrow_pattern": "12-Factor owned control flow + Frequent Intentional Compaction + Harness Engineering + Contracts-Before-Code (Pydantic v2 + Pact + Schemathesis) + decoupled Inspect AI / error-analysis evals",
+      "hardware_fit_4070_super": "Pure local Python/CLI developer tooling on Windows 11",
+      "target_module": ["M0", "M2", "M7"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2026-02-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 120
+    },
+    {
+      "entity_id": "PROF-LOCAL-MOE-RUNTIME",
+      "name": "Georgi Gerganov (llama.cpp) & mostlygeek (llama-swap)",
+      "pillar": "local_moe_inference",
+      "watch_urls": [
+        "https://github.com/ggml-org/llama.cpp",
+        "https://github.com/mostlygeek/llama-swap",
+        "https://huggingface.co/openai/gpt-oss-20b",
+        "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+        "https://huggingface.co/ibm-granite/granite-4.0-h-tiny"
+      ],
+      "license": "MIT / Apache-2.0",
+      "borrow_pattern": "llama-server --n-cpu-moe N -fa on -t 8 --no-mmap + llama-swap persistent micro-group (<2 GB) + exclusive heavy sparse-MoE group (gpt-oss-20b @ 50-72 t/s; Qwen3/Tongyi 30B-A3B @ 20-40 t/s; Nemotron-3-Nano Mamba2 long-ctx)",
+      "hardware_fit_4070_super": "Verified fit on RTX 4070 SUPER 12 GB + 48 GB RAM + V: SSD (~75 GB total for all 5 models); AVOID GLM-4.5-Air, Qwen3-Next-80B, and KTransformers",
+      "target_module": ["M3"],
+      "claim_truth": "not_assessed",
+      "epistemic_modality": "reported",
+      "valid_at": "2026-06-01",
+      "invalid_at": null,
+      "created_at": "2026-12-10",
+      "expired_at": null,
+      "ttl_days": 60
+    }
+  ],
+  "tabu_constraints": [
+    {
+      "tabu_id": "TABU-MOE-01",
+      "name": "PARALLEL_WRITER_COLLISION",
+      "severity": "CRITICAL",
+      "empirical_source": "arXiv:2503.13657 (MAST FC2 32.35%); arXiv:2512.08296 (17.2x uncoordinated error amplification); Cognition (2025)",
+      "forbidden_pattern": "Concurrent write-capable subagents editing coupled code, schemas, or inventory tables behind lossy summaries",
+      "mandatory_guardrail": "Enforce Read-Parallel / Write-Single-Threaded architecture; serialize all mutations through one authoritative integrator"
+    },
+    {
+      "tabu_id": "TABU-MOE-02",
+      "name": "SEQUENTIAL_MULTI_AGENT_BLOAT",
+      "severity": "HIGH",
+      "empirical_source": "arXiv:2512.08296 (-39% to -70% sequential accuracy drop; ~45% single-agent saturation); Anthropic (15x token burn, 50-subagent runaways)",
+      "forbidden_pattern": "Spawning multi-agent swarms on sequential reasoning tasks or without hard subagent/turn/token circuit breakers",
+      "mandatory_guardrail": "Default to single-agent on sequential tasks; gate parallel fan-out with explicit max_subagents, max_turns, and token budgets"
+    },
+    {
+      "tabu_id": "TABU-MOE-03",
+      "name": "DYNAMIC_ROUTER_AND_SELF_MOA_MIRAGE",
+      "severity": "HIGH",
+      "empirical_source": "arXiv:2610.02762 (0 dynamic routers beat naive 2-model baseline); arXiv:2606.27288 (67-model Co-Failure Ceiling 1-beta)",
+      "forbidden_pattern": "Deploying black-box learned per-query LLM routers or homogeneous multi-copy LLM majority voting",
+      "mandatory_guardrail": "Use static task-class model assignment + structural source/perspective heterogeneity + dedicated Skeptic seat"
+    },
+    {
+      "tabu_id": "TABU-MOE-04",
+      "name": "SELF_GRADING_AND_INFINITE_LOOPS",
+      "severity": "CRITICAL",
+      "empirical_source": "arXiv:2503.13657 (MAST 41%-86.7% failures: FC3 Verification 23.5%, Step Repetition 15.7%, Unaware of Termination 12.4%)",
+      "forbidden_pattern": "Letting generator agents self-certify completion or loop unboundedly without deterministic verification",
+      "mandatory_guardrail": "Bind exits to deterministic read-only verifiers (pytest, JSON schema, AST/citation checks) and fail-closed iteration ceilings"
+    },
+    {
+      "tabu_id": "TABU-MOE-05",
+      "name": "UNVERIFIED_CITATION_PASSTHROUGH",
+      "severity": "CRITICAL",
+      "empirical_source": "Tow Center CJR (>60% citation error across 8 AI engines); arXiv:2602.01031 (HalluHard ~30.2% hallucination with live search); arXiv:2506.11763 (18.6%-22.0% unsupported citations)",
+      "forbidden_pattern": "Admitting deep-research prose or secondary SEO blogs directly into the Knowledge Inventory without primary-source quote verification",
+      "mandatory_guardrail": "Enforce Primary-Source Quote-to-Claim Entailment Gate + Claimify abstention; quarantine all unverified items"
+    },
+    {
+      "tabu_id": "TABU-MOE-06",
+      "name": "CONTEXT_ROT_STUFFING",
+      "severity": "HIGH",
+      "empirical_source": "Chroma Context Rot (July 2025: 18/18 frontier models degraded from ~300-tok focused context to ~113k history)",
+      "forbidden_pattern": "Appending raw tool scrapes and long multi-turn histories into mono-contexts instead of compacting",
+      "mandatory_guardrail": "Enforce 3-Tier disclosure (<=150 / <=350 tok) + IterResearch Markovian state folding + Frequent Intentional Compaction"
+    },
+    {
+      "tabu_id": "TABU-MOE-07",
+      "name": "DEFAULT_GENERATIVE_GRAPHRAG",
+      "severity": "HIGH",
+      "empirical_source": "arXiv:2502.11371 & arXiv:2506.05690 (-13.4% NQ regression, 12.7x prompt token bloat, 2.3x latency)",
+      "forbidden_pattern": "Running generative LLM entity/community GraphRAG indexing as the default retrieval backbone",
+      "mandatory_guardrail": "Default to hybrid deterministic FTS5 + sqlite-vec/qmd + reranker; use explicit typed relational edges + on-demand CPU PPR only"
+    },
+    {
+      "tabu_id": "TABU-MOE-08",
+      "name": "APPEND_ONLY_MEMORY_GRAVEYARD",
+      "severity": "CRITICAL",
+      "empirical_source": "arXiv:2507.05257 (MemoryAgentBench ICLR 2026: <=7% exact multi-hop conflict resolution, <25% selective forgetting)",
+      "forbidden_pattern": "Append-only knowledge vaults with no temporal validity fields, write-time contradiction checks, or utility pruning",
+      "mandatory_guardrail": "Enforce Graphiti 4-timestamp bi-temporal supersession + write-time conflict checks + TTL/zero-NAD eviction"
+    },
+    {
+      "tabu_id": "TABU-MOE-09",
+      "name": "MOCK_TEST_ILLUSION_AND_DEFERRED_ASSEMBLY",
+      "severity": "CRITICAL",
+      "empirical_source": "arXiv:2602.10975 (FeatureBench: 74.4% -> 11.0% collapse across module boundaries); arXiv:2507.09089 (METR RCT +19% slowdown)",
+      "forbidden_pattern": "Building isolated modules verified only by AI-mocked unit tests and deferring real cross-module assembly until the end",
+      "mandatory_guardrail": "Freeze shared Pydantic v2 contracts FIRST, wire Day-1 Walking Skeleton, ban internal-seam mocks in CI, run live integration tests per increment"
+    },
+    {
+      "tabu_id": "TABU-MOE-10",
+      "name": "CONTEXT_BLIND_CLONE_BLOAT",
+      "severity": "MEDIUM",
+      "empirical_source": "GitClear 2025 (211M lines: 8x surge in duplicated blocks; copy/paste 12.3% > refactoring <10%)",
+      "forbidden_pattern": "Scaffolding new helpers, schemas, or inventory records without querying the canonical local inventory first",
+      "mandatory_guardrail": "Enforce Search-Before-Create Tier-1 lookup gate + centralized contracts package + automated clone checks"
+    }
+  ]
+}

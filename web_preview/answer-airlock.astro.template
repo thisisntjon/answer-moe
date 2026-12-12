@@ -1,0 +1,51 @@
+---
+/**
+ * Ready-to-drop Astro page template for /sim/answer-airlock/ (Pillar 3).
+ * Leader copies assets into simoneresearch/public/sim/answer-airlock/ and updates Layout import path.
+ * Strict CSP: zero inline scripts, zero inline styles, 493 B gz initial loader JS.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Answer-Airlock Replay Explorer | Simone Systems Research"
+  description="Interactive 5-chamber citation entailment airlock, bi-temporal SQLite time-travel scrubber, and paired NAD benchmark receipts."
+  ogImage="/sim/answer-airlock/og-answer-airlock.svg"
+>
+  <link rel="stylesheet" href="/sim/answer-airlock/answer-airlock.css" slot="head" />
+
+  <article class="aa-shell">
+    <header class="aa-header">
+      <div>
+        <h1>Answer-Airlock Replay Explorer</h1>
+        <p class="aa-subtitle">
+          How local-first AI memory stops decorative citations, supersedes stale facts bi-temporally, and proves retrieval utility via paired Decision-Delta (NAD) benchmarks (2026-12-11).
+        </p>
+      </div>
+    </header>
+
+    <div
+      id="answer-airlock-root"
+      data-answer-airlock-root
+      data-lazy="true"
+      data-module-url="/sim/answer-airlock/answer-airlock.js"
+      data-replay-url="/sim/answer-airlock/answer_airlock_replay.json"
+    >
+      <div class="aa-panel">
+        <p>Interactive 20-case Adversarial Airlock schematic, bi-temporal lifespan scrubber, and paired NAD explorer loads automatically when visible.</p>
+        <button type="button" class="aa-btn aa-btn-primary" data-answer-airlock-launch>Launch Answer-Airlock Explorer</button>
+      </div>
+      <noscript>
+        <p>Enable JavaScript to inspect the 20 adversarial airlock cases, bi-temporal snapshots, and paired NAD receipts, or download the raw JSON receipt below.</p>
+      </noscript>
+    </div>
+
+    <footer class="aa-footer">
+      <span>Pinned evidence receipts (2026-12-11):</span>
+      <a class="aa-link aa-mono" href="/sim/answer-airlock/answer_airlock_replay.json" download>Download replay JSON</a>
+      <a class="aa-link aa-mono" href="/sim/answer-airlock/SHA256SUMS.txt">SHA256SUMS.txt</a>
+    </footer>
+  </article>
+
+  <script type="module" src="/sim/answer-airlock/answer-airlock-loader.js"></script>
+</BaseLayout>

@@ -1,0 +1,19 @@
+{
+  "title": "SSR Living Knowledge Inventory",
+  "description": "Bi-temporal non-claiming knowledge inventory (Graphiti + Hindsight + TheLibrary).",
+  "databases": {
+    "living_inventory": {
+      "tables": {
+        "people_profiles": {
+          "sort": "pillar"
+        },
+        "verified_records": {
+          "sort_desc": "valid_at"
+        },
+        "tabu_rules": {
+          "sort": "tabu_id"
+        }
+      }
+    }
+  }
+}

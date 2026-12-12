@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+  <title>Answer-Airlock Replay Explorer | Answer-Finder MoE</title>
+  <link rel="icon" href="./og-answer-airlock.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./answer-airlock.css">
+</head>
+<body class="aa-page">
+  <main class="aa-shell">
+    <header class="aa-header">
+      <div>
+        <h1>Answer-Airlock Replay Explorer</h1>
+        <p class="aa-subtitle">Static standalone preview for /sim/answer-airlock/ consuming verified replay receipts (2026-12-11). Zero live GPU or private silos.</p>
+      </div>
+      <button type="button" class="aa-btn" data-aa-theme-toggle aria-pressed="false">Toggle dark mode</button>
+    </header>
+    <div id="answer-airlock-root" data-answer-airlock-root data-replay-url="../data/public_replay/answer_airlock_replay.json">
+      <noscript>Enable JavaScript to inspect the 20 adversarial airlock cases, bi-temporal snapshots, and paired NAD benchmark diffs.</noscript>
+    </div>
+    <footer class="aa-footer">
+      <span>Evidence receipts (2026-12-11):</span>
+      <a class="aa-link aa-mono" href="../data/public_replay/answer_airlock_replay.json" download>Download replay JSON</a>
+      <a class="aa-link aa-mono" href="./SHA256SUMS.txt">SHA256SUMS.txt</a>
+      <a class="aa-link aa-mono" href="./og-answer-airlock.svg">OG vector card</a>
+    </footer>
+  </main>
+  <script type="module" src="./answer-airlock.js"></script>
+</body>
+</html>

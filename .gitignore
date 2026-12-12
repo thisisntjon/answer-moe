@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+data/living_inventory.db
+data/living_inventory.db-shm
+data/living_inventory.db-wal
+data/cas/
+data/quarantine/
+data/wiki/
+data/eval_logs/
+data/sleep_reports/

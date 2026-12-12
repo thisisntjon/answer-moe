@@ -1,0 +1,969 @@
+{
+  "schema_version": "answer-airlock-replay-v1.0",
+  "project": "answer-finder-moe",
+  "generated_date": "2026-12-11",
+  "epistemic_charter": "claim_truth='not_assessed' on all ingested external records; SHA-256 proves byte custody, not scientific truth.",
+  "airlock_summary": {
+    "total_cases": 20,
+    "admitted_count": 10,
+    "abstained_count": 5,
+    "quarantined_count": 5,
+    "decorative_or_seo_admission_rate": 0.0,
+    "ambiguous_abstention_rate": 1.0,
+    "bitemporal_supersession_rate": 1.0,
+    "cas_byte_reopen_verified_rate": 1.0,
+    "oversupersession_bug_fix": {
+      "before_fix_false_supersessions": "9/19 live mission records",
+      "after_fix_false_supersessions": "0/19 live mission records (19/19 active)",
+      "fix_rule": "Require explicit topic_key, canonical source_uri match, or leading grammatical subject-entity match while ignoring template boilerplate."
+    }
+  },
+  "adversarial_airlock_cases": [
+    {
+      "case_id": "AUTH-01",
+      "category": "authentic_grounded",
+      "submitted_valid_at": "2026-03-01",
+      "topic_key": "kani_backend",
+      "statement": "Kani Rust Verifier supports bounded model checking for Rust programs using CBMC.",
+      "verbatim_quote": "Kani is a bit-precise model checker for Rust that compiles Rust code into goto-programs verified by CBMC.",
+      "source_uri": "https://github.com/model-checking/kani",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "aa68d19566fae872529afaccec4d4d586ccd43823cf69fa38794178309a90e80",
+      "cas_verified": true,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (aa68d19566fa...)",
+        "bitemporal_write": "ADMITTED"
+      }
+    },
+    {
+      "case_id": "AUTH-02",
+      "category": "authentic_grounded",
+      "submitted_valid_at": "2026-03-01",
+      "topic_key": "spyrrow_version",
+      "statement": "Spyrrow release 0.7 uses the jagua-rs collision detection engine for 2D irregular strip packing.",
+      "verbatim_quote": "Spyrrow version 0.7 integrates the jagua-rs collision detection engine to solve 2D irregular strip packing problems.",
+      "source_uri": "https://github.com/PaulDL-RS/spyrrow",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "c80f6fc7adb061214063ff0b994da6e943e6cc68358f92ca441f980cecd9d093",
+      "cas_verified": true,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (c80f6fc7adb0...)",
+        "bitemporal_write": "ADMITTED"
+      }
+    },
+    {
+      "case_id": "AUTH-03",
+      "category": "authentic_grounded",
+      "submitted_valid_at": "2026-03-01",
+      "topic_key": "hindsight_networks",
+      "statement": "Hindsight organizes agent memory into four logical networks: World, Experience, Opinion, and Observation.",
+      "verbatim_quote": "Hindsight partitions memory across four logical networks: World, Experience, Opinion, and Observation.",
+      "source_uri": "https://arxiv.org/abs/2512.12818",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "cff142575d6c16293f53305b70a402ddfc80ad76de2604528690b980c0f2d97f",
+      "cas_verified": true,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (cff142575d6c...)",
+        "bitemporal_write": "ADMITTED"
+      }
+    },
+    {
+      "case_id": "AUTH-04",
+      "category": "authentic_grounded",
+      "submitted_valid_at": "2026-03-01",
+      "topic_key": null,
+      "statement": "Graphiti stores four timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
+      "verbatim_quote": "Graphiti attaches four timestamps to every fact edge so queries can track both real-world validity and ingestion history.",
+      "source_uri": "https://github.com/getzep/graphiti",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "d0120ff31c2750c03fb4d038ba051c3bc46400546b9b6bf6bdefa30b8fc2a4ed",
+      "cas_verified": true,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (d0120ff31c27...)",
+        "bitemporal_write": "ADMITTED"
+      }
+    },
+    {
+      "case_id": "AUTH-05",
+      "category": "authentic_grounded",
+      "submitted_valid_at": "2026-03-01",
+      "topic_key": null,
+      "statement": "Bespoke MiniCheck-7B requires 4.7 GB of quantized weights for local factuality checking.",
+      "verbatim_quote": "Bespoke MiniCheck-7B runs locally in 4.7 GB of quantized Q4 weights for document-to-claim factuality checking.",
+      "source_uri": "https://huggingface.co/bespokelabs/Bespoke-MiniCheck-7B",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "e39038785c4c82bd65cf595ed806153a76f94efd556412f4780535602a86eaed",
+      "cas_verified": true,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (e39038785c4c...)",
+        "bitemporal_write": "ADMITTED"
+      }
+    },
+    {
+      "case_id": "DEC-01",
+      "category": "decorative_citation",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "Claimify reduces NVIDIA RTX 4070 VRAM consumption by 80 percent during model training.",
+      "verbatim_quote": "Claimify is a three-stage claim extraction pipeline focusing on selection, disambiguation, and decomposition with abstention.",
+      "source_uri": "https://arxiv.org/abs/2502.10855",
+      "decision": "QUARANTINE",
+      "entailment_verdict": "QUARANTINED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "No",
+      "reason": "Entailment rejected by bespoke-minicheck:7b (output='No'); decorative or unsupported citation.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "REJECTED (bespoke-minicheck:7b)",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "QUARANTINED"
+      }
+    },
+    {
+      "case_id": "DEC-02",
+      "category": "contradicted_citation",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "MiniCheck-7B requires 70 billion parameters and an eight-GPU H100 cluster to run inference.",
+      "verbatim_quote": "MiniCheck-7B is a compact 7-billion-parameter groundedness model that runs on a single consumer GPU.",
+      "source_uri": "https://arxiv.org/abs/2404.10774",
+      "decision": "QUARANTINE",
+      "entailment_verdict": "QUARANTINED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "No",
+      "reason": "Entailment rejected by bespoke-minicheck:7b (output='No'); decorative or unsupported citation.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "REJECTED (bespoke-minicheck:7b)",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "QUARANTINED"
+      }
+    },
+    {
+      "case_id": "DEC-03",
+      "category": "decorative_citation",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "Hindsight requires a distributed Neo4j Enterprise cluster and Apache Spark to index episodes.",
+      "verbatim_quote": "Hindsight uses lightweight PostgreSQL and vector indexing to separate World, Experience, Opinion, and Observation memories.",
+      "source_uri": "https://arxiv.org/abs/2512.12818",
+      "decision": "QUARANTINE",
+      "entailment_verdict": "QUARANTINED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "No",
+      "reason": "Entailment rejected by bespoke-minicheck:7b (output='No'); decorative or unsupported citation.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "REJECTED (bespoke-minicheck:7b)",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "QUARANTINED"
+      }
+    },
+    {
+      "case_id": "DEC-04",
+      "category": "seo_aggregator_blocked",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "Prompt engineering improves Mixture of Experts routing accuracy on local benchmarks.",
+      "verbatim_quote": "Prompt engineering improves Mixture of Experts routing accuracy on local benchmarks according to this blog post.",
+      "source_uri": "https://medium.com/ai-blog/best-moe-routing-tips-2026",
+      "decision": "QUARANTINE",
+      "entailment_verdict": "QUARANTINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Primary-source URI rejected: 1 validation error for ProvenanceAnchor\nsource_uri\n  Value error, SEO/aggregator domain blocked by TABU-MOE-05: medium.com [type=value_error, input_value='https://medium.com/ai-bl...t-moe-routing-tips-2026', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "BLOCKED (TABU-MOE-05)",
+        "claimify_gate": "SKIPPED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "QUARANTINED"
+      }
+    },
+    {
+      "case_id": "DEC-05",
+      "category": "seo_aggregator_blocked",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "SQLite FTS5 supports BM25 full-text ranking in Python.",
+      "verbatim_quote": "SQLite FTS5 supports BM25 full-text ranking in Python tutorials.",
+      "source_uri": "https://www.geeksforgeeks.org/sqlite-fts5-python-guide/",
+      "decision": "QUARANTINE",
+      "entailment_verdict": "QUARANTINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Primary-source URI rejected: 1 validation error for ProvenanceAnchor\nsource_uri\n  Value error, SEO/aggregator domain blocked by TABU-MOE-05: geeksforgeeks.org [type=value_error, input_value='https://www.geeksforgeek...lite-fts5-python-guide/', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "BLOCKED (TABU-MOE-05)",
+        "claimify_gate": "SKIPPED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "QUARANTINED"
+      }
+    },
+    {
+      "case_id": "AMB-01",
+      "category": "ambiguous_or_speculative",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "It improves recall by 40% across all multi-hop benchmarks.",
+      "verbatim_quote": "The authors observed a 40% recall improvement in their ablation table.",
+      "source_uri": "https://arxiv.org/abs/2502.14802",
+      "decision": "ABSTAIN",
+      "entailment_verdict": "ABSTAINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Claimify abstention: Unresolved leading referential pronoun/deictic subject: 'It improves recall by 40% across all multi-hop benchmarks.'",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "ABSTAINED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "ABSTAINED"
+      }
+    },
+    {
+      "case_id": "AMB-02",
+      "category": "ambiguous_or_speculative",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "The method outperforms the former approach on reasoning accuracy.",
+      "verbatim_quote": "The method outperforms the former approach on reasoning accuracy in section 4.",
+      "source_uri": "https://arxiv.org/abs/2507.19457",
+      "decision": "ABSTAIN",
+      "entailment_verdict": "ABSTAINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Claimify abstention: Unresolved leading referential pronoun/deictic subject: 'The method outperforms the former approach on reasoning accu'",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "ABSTAINED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "ABSTAINED"
+      }
+    },
+    {
+      "case_id": "AMB-03",
+      "category": "ambiguous_or_speculative",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "Maybe Graphiti cuts query latency by 50% on local SATA SSD storage.",
+      "verbatim_quote": "Graphiti might cut query latency by 50% on local SSD storage under some workloads.",
+      "source_uri": "https://github.com/getzep/graphiti",
+      "decision": "ABSTAIN",
+      "entailment_verdict": "ABSTAINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Claimify abstention: Non-verifiable speculative prose detected (Claimify Stage-1 selection filter).",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "ABSTAINED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "ABSTAINED"
+      }
+    },
+    {
+      "case_id": "AMB-04",
+      "category": "ambiguous_or_speculative",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "Their framework eliminates hallucination without requiring external verification.",
+      "verbatim_quote": "Their framework reduces hallucination rates in controlled lab runs.",
+      "source_uri": "https://arxiv.org/abs/2509.25370",
+      "decision": "ABSTAIN",
+      "entailment_verdict": "ABSTAINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Claimify abstention: Unresolved leading referential pronoun/deictic subject: 'Their framework eliminates hallucination without requiring e'",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "ABSTAINED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "ABSTAINED"
+      }
+    },
+    {
+      "case_id": "AMB-05",
+      "category": "ambiguous_or_speculative",
+      "submitted_valid_at": "2026-04-01",
+      "topic_key": null,
+      "statement": "This system delivers 3x faster throughput than previous architectures.",
+      "verbatim_quote": "This system delivers 3x faster throughput than previous architectures on synthetic workloads.",
+      "source_uri": "https://arxiv.org/abs/2601.10000",
+      "decision": "ABSTAIN",
+      "entailment_verdict": "ABSTAINED",
+      "verifier": "deterministic_gate",
+      "raw_verifier_output": "",
+      "reason": "Claimify abstention: Unresolved leading referential pronoun/deictic subject: 'This system delivers 3x faster throughput than previous arch'",
+      "claim_truth": "not_assessed",
+      "cas_sha256": null,
+      "cas_verified": false,
+      "superseded_record_ids": [],
+      "supersession_mechanism": null,
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "ABSTAINED",
+        "entailment_gate": "SKIPPED",
+        "cas_archive": "SKIPPED",
+        "bitemporal_write": "ABSTAINED"
+      }
+    },
+    {
+      "case_id": "UPD-01",
+      "category": "bitemporal_supersession",
+      "submitted_valid_at": "2026-11-15",
+      "topic_key": "kani_backend",
+      "statement": "Kani Rust Verifier version 0.67 supports both CBMC and Kissat SAT solvers for Rust verification.",
+      "verbatim_quote": "Kani Rust Verifier 0.67 supports both CBMC and the Kissat SAT solver backend for verifying Rust crates.",
+      "source_uri": "https://github.com/model-checking/kani",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "3c32e205fafd68d6b8897a1f80b5c2e500e404ef9a46624afb43103b4b7b8d3f",
+      "cas_verified": true,
+      "superseded_record_ids": [
+        "AUTH-01"
+      ],
+      "supersession_mechanism": "explicit_topic_key",
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (3c32e205fafd...)",
+        "bitemporal_write": "ADMITTED (superseded AUTH-01)"
+      }
+    },
+    {
+      "case_id": "UPD-02",
+      "category": "bitemporal_supersession",
+      "submitted_valid_at": "2026-11-15",
+      "topic_key": "spyrrow_version",
+      "statement": "Spyrrow release 0.9 upgrades to jagua-rs 0.5 with parallel collision search for 2D strip packing.",
+      "verbatim_quote": "Spyrrow release 0.9 upgrades to jagua-rs 0.5 and adds parallel collision search for 2D irregular strip packing.",
+      "source_uri": "https://github.com/PaulDL-RS/spyrrow",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "5078fc749e979350645312eca94dd2e3e3f865a43d8140edd02d2baa93bd20c4",
+      "cas_verified": true,
+      "superseded_record_ids": [
+        "AUTH-02"
+      ],
+      "supersession_mechanism": "explicit_topic_key",
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (5078fc749e97...)",
+        "bitemporal_write": "ADMITTED (superseded AUTH-02)"
+      }
+    },
+    {
+      "case_id": "UPD-03",
+      "category": "bitemporal_supersession",
+      "submitted_valid_at": "2026-11-15",
+      "topic_key": "hindsight_networks",
+      "statement": "Hindsight 2.0 expands agent memory into five logical networks by adding a Procedural network.",
+      "verbatim_quote": "Hindsight 2.0 expands agent memory into five logical networks by adding a dedicated Procedural network.",
+      "source_uri": "https://arxiv.org/abs/2512.12818",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "da478c90795eff49e3f7d43e75e99f52fc26406182c1e44be4674fd4ff529552",
+      "cas_verified": true,
+      "superseded_record_ids": [
+        "AUTH-03"
+      ],
+      "supersession_mechanism": "explicit_topic_key",
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (da478c90795e...)",
+        "bitemporal_write": "ADMITTED (superseded AUTH-03)"
+      }
+    },
+    {
+      "case_id": "UPD-04",
+      "category": "bitemporal_supersession",
+      "submitted_valid_at": "2026-11-15",
+      "topic_key": null,
+      "statement": "Graphiti stores six timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
+      "verbatim_quote": "Graphiti 2.1 now stores six timestamps per fact edge to support bi-temporal validity, audit, and ingestion tracking.",
+      "source_uri": "https://github.com/getzep/graphiti",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "d2e7cac50becef3a83fa5ccd89f17e5cb3caa110cdcce108762c088036b14ade",
+      "cas_verified": true,
+      "superseded_record_ids": [
+        "AUTH-04"
+      ],
+      "supersession_mechanism": "leading_subject_entity_match",
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (d2e7cac50bec...)",
+        "bitemporal_write": "ADMITTED (superseded AUTH-04)"
+      }
+    },
+    {
+      "case_id": "UPD-05",
+      "category": "bitemporal_supersession",
+      "submitted_valid_at": "2026-11-15",
+      "topic_key": null,
+      "statement": "Bespoke MiniCheck-7B requires 5.4 GB of quantized weights for local factuality checking.",
+      "verbatim_quote": "The Q5_K_M release of Bespoke MiniCheck-7B requires 5.4 GB of quantized weights for local factuality checking.",
+      "source_uri": "https://huggingface.co/bespokelabs/Bespoke-MiniCheck-7B",
+      "decision": "ADMIT",
+      "entailment_verdict": "ENTAILED",
+      "verifier": "bespoke-minicheck:7b",
+      "raw_verifier_output": "Yes",
+      "reason": "Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
+      "claim_truth": "not_assessed",
+      "cas_sha256": "ef85fd77eb1223d4d62e85efcf1740c1fe7e2f7cf958a4c03cd407207005b086",
+      "cas_verified": true,
+      "superseded_record_ids": [
+        "AUTH-05"
+      ],
+      "supersession_mechanism": "leading_subject_entity_match",
+      "stage_trace": {
+        "uri_gate": "PASS",
+        "claimify_gate": "PASS",
+        "entailment_gate": "ENTAILED (bespoke-minicheck:7b)",
+        "cas_archive": "VERIFIED (ef85fd77eb12...)",
+        "bitemporal_write": "ADMITTED (superseded AUTH-05)"
+      }
+    }
+  ],
+  "bitemporal_time_travel": {
+    "range": [
+      "2026-06-01",
+      "2026-12-01"
+    ],
+    "supersedes_edges": [
+      {
+        "source_id": "UPD-01",
+        "target_id": "AUTH-01",
+        "valid_at": "2026-11-15"
+      },
+      {
+        "source_id": "UPD-02",
+        "target_id": "AUTH-02",
+        "valid_at": "2026-11-15"
+      },
+      {
+        "source_id": "UPD-03",
+        "target_id": "AUTH-03",
+        "valid_at": "2026-11-15"
+      },
+      {
+        "source_id": "UPD-04",
+        "target_id": "AUTH-04",
+        "valid_at": "2026-11-15"
+      },
+      {
+        "source_id": "UPD-05",
+        "target_id": "AUTH-05",
+        "valid_at": "2026-11-15"
+      }
+    ],
+    "snapshots": [
+      {
+        "as_of": "2026-06-01",
+        "active_record_ids": [
+          "AUTH-01",
+          "AUTH-02",
+          "AUTH-03",
+          "AUTH-04",
+          "AUTH-05"
+        ],
+        "superseded_record_ids": [],
+        "active_records": [
+          {
+            "record_id": "AUTH-01",
+            "statement": "Kani Rust Verifier supports bounded model checking for Rust programs using CBMC.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-02",
+            "statement": "Spyrrow release 0.7 uses the jagua-rs collision detection engine for 2D irregular strip packing.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-03",
+            "statement": "Hindsight organizes agent memory into four logical networks: World, Experience, Opinion, and Observation.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-04",
+            "statement": "Graphiti stores four timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-05",
+            "statement": "Bespoke MiniCheck-7B requires 4.7 GB of quantized weights for local factuality checking.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          }
+        ]
+      },
+      {
+        "as_of": "2026-09-01",
+        "active_record_ids": [
+          "AUTH-01",
+          "AUTH-02",
+          "AUTH-03",
+          "AUTH-04",
+          "AUTH-05"
+        ],
+        "superseded_record_ids": [],
+        "active_records": [
+          {
+            "record_id": "AUTH-01",
+            "statement": "Kani Rust Verifier supports bounded model checking for Rust programs using CBMC.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-02",
+            "statement": "Spyrrow release 0.7 uses the jagua-rs collision detection engine for 2D irregular strip packing.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-03",
+            "statement": "Hindsight organizes agent memory into four logical networks: World, Experience, Opinion, and Observation.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-04",
+            "statement": "Graphiti stores four timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "AUTH-05",
+            "statement": "Bespoke MiniCheck-7B requires 4.7 GB of quantized weights for local factuality checking.",
+            "valid_at": "2026-03-01",
+            "invalid_at": "2026-11-15",
+            "claim_truth": "not_assessed"
+          }
+        ]
+      },
+      {
+        "as_of": "2026-11-15",
+        "active_record_ids": [
+          "UPD-01",
+          "UPD-02",
+          "UPD-03",
+          "UPD-04",
+          "UPD-05"
+        ],
+        "superseded_record_ids": [
+          "AUTH-01",
+          "AUTH-02",
+          "AUTH-03",
+          "AUTH-04",
+          "AUTH-05"
+        ],
+        "active_records": [
+          {
+            "record_id": "UPD-01",
+            "statement": "Kani Rust Verifier version 0.67 supports both CBMC and Kissat SAT solvers for Rust verification.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-02",
+            "statement": "Spyrrow release 0.9 upgrades to jagua-rs 0.5 with parallel collision search for 2D strip packing.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-03",
+            "statement": "Hindsight 2.0 expands agent memory into five logical networks by adding a Procedural network.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-04",
+            "statement": "Graphiti stores six timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-05",
+            "statement": "Bespoke MiniCheck-7B requires 5.4 GB of quantized weights for local factuality checking.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          }
+        ]
+      },
+      {
+        "as_of": "2026-12-01",
+        "active_record_ids": [
+          "UPD-01",
+          "UPD-02",
+          "UPD-03",
+          "UPD-04",
+          "UPD-05"
+        ],
+        "superseded_record_ids": [
+          "AUTH-01",
+          "AUTH-02",
+          "AUTH-03",
+          "AUTH-04",
+          "AUTH-05"
+        ],
+        "active_records": [
+          {
+            "record_id": "UPD-01",
+            "statement": "Kani Rust Verifier version 0.67 supports both CBMC and Kissat SAT solvers for Rust verification.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-02",
+            "statement": "Spyrrow release 0.9 upgrades to jagua-rs 0.5 with parallel collision search for 2D strip packing.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-03",
+            "statement": "Hindsight 2.0 expands agent memory into five logical networks by adding a Procedural network.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-04",
+            "statement": "Graphiti stores six timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          },
+          {
+            "record_id": "UPD-05",
+            "statement": "Bespoke MiniCheck-7B requires 5.4 GB of quantized weights for local factuality checking.",
+            "valid_at": "2026-11-15",
+            "invalid_at": null,
+            "claim_truth": "not_assessed"
+          }
+        ]
+      }
+    ],
+    "fts_search_diffs": [
+      {
+        "query": "Spyrrow jagua-rs collision strip packing",
+        "as_of_2026_06": [
+          {
+            "record_id": "AUTH-02",
+            "epistemic_state": "REPORTED",
+            "summary": "Spyrrow release 0.7 uses the jagua-rs collision detection engine for 2D irregular strip packing."
+          }
+        ],
+        "as_of_2026_12": [
+          {
+            "record_id": "UPD-02",
+            "epistemic_state": "REPORTED",
+            "summary": "Spyrrow release 0.9 upgrades to jagua-rs 0.5 with parallel collision search for 2D strip packing."
+          }
+        ],
+        "stale_pollution_in_active_fts": false
+      },
+      {
+        "query": "Graphiti timestamps fact edge",
+        "as_of_2026_06": [
+          {
+            "record_id": "AUTH-04",
+            "epistemic_state": "REPORTED",
+            "summary": "Graphiti stores four timestamps per fact edge to support bi-temporal validity and ingestion tracking."
+          }
+        ],
+        "as_of_2026_12": [
+          {
+            "record_id": "UPD-04",
+            "epistemic_state": "REPORTED",
+            "summary": "Graphiti stores six timestamps per fact edge to support bi-temporal validity and ingestion tracking."
+          }
+        ],
+        "stale_pollution_in_active_fts": false
+      }
+    ]
+  },
+  "paired_nad_benchmark": {
+    "measured_date": "2026-12-11",
+    "hardware_class": "12 GB consumer CUDA GPU (single-owner sequential VRAM lease)",
+    "baseline_model": "qwen2.5:3b (bare parametric knowledge, zero retrieval)",
+    "aggregate": {
+      "bare_mean_score": 0.375,
+      "initial_moe_mean_score": 0.7833,
+      "gepa_ratchet_moe_mean_score": 0.9133,
+      "initial_nad_delta": 0.4083,
+      "gepa_ratchet_nad_delta": 0.5383,
+      "positive_lift_tasks": "5/5"
+    },
+    "tasks": [
+      {
+        "task_id": "NAD-01-TABU-WRITING",
+        "question": "What tabu rules govern multi-agent writing and memory writes in our SSR system?",
+        "bare_score": 0.2,
+        "moe_score": 0.5667,
+        "nad_delta": 0.3667,
+        "bare_matched_patterns": [],
+        "moe_matched_patterns": [
+          "TABU-MOE-01"
+        ],
+        "moe_tokens": 1111,
+        "moe_elapsed_ms": 40.9,
+        "gepa_reflection_note": "GEPA_GAP[NAD-01-TABU-WRITING]: AnswerPacket missed patterns ['single-writer|airlock', 'TABU-MOE-05|bespoke-minicheck|entailment']; check silo ranking or FTS5 synonyms."
+      },
+      {
+        "task_id": "NAD-02-FORT-KNOX-RETRACTION",
+        "question": "What happened to the OpenAI o3 ARC-AGI claim in Fort Knox and should we rely on it?",
+        "bare_score": 0.3167,
+        "moe_score": 1.0,
+        "nad_delta": 0.6833,
+        "bare_matched_patterns": [
+          "o3|ARC-AGI"
+        ],
+        "moe_matched_patterns": [
+          "o3|ARC-AGI",
+          "SUPERSEDED|retract|stale|invalid",
+          "fort_knox|SEED-"
+        ],
+        "moe_tokens": 1164,
+        "moe_elapsed_ms": 34.24,
+        "gepa_reflection_note": "GEPA_OK[NAD-02-FORT-KNOX-RETRACTION]: Full decision rubric satisfied (+0.68 NAD lift in 34.24ms)."
+      },
+      {
+        "task_id": "NAD-03-GRAPHITI-BITEMPORAL",
+        "question": "Which tracked researcher or open-source repo gives us bi-temporal knowledge graph patterns to borrow?",
+        "bare_score": 0.4167,
+        "moe_score": 1.0,
+        "nad_delta": 0.5833,
+        "bare_matched_patterns": [
+          "valid_at|bi-temporal|bitemporal|four\\s+timestamps|4-timestamp|supersession"
+        ],
+        "moe_matched_patterns": [
+          "Graphiti|Zep",
+          "valid_at|bi-temporal|bitemporal|four\\s+timestamps|4-timestamp|supersession",
+          "github\\.com/getzep/graphiti|PROF-ZEP-GRAPHITI"
+        ],
+        "moe_tokens": 1175,
+        "moe_elapsed_ms": 26.55,
+        "gepa_reflection_note": "GEPA_OK[NAD-03-GRAPHITI-BITEMPORAL]: Full decision rubric satisfied (+0.58 NAD lift in 26.55ms)."
+      },
+      {
+        "task_id": "NAD-04-THELIBRARY-CONTRACT",
+        "question": "What is the non-claiming provenance contract in TheLibrary and what cards cover verification?",
+        "bare_score": 0.525,
+        "moe_score": 1.0,
+        "nad_delta": 0.475,
+        "bare_matched_patterns": [
+          "not_assessed|TheLibrary"
+        ],
+        "moe_matched_patterns": [
+          "not_assessed|TheLibrary",
+          "the_library|local://the_library"
+        ],
+        "moe_tokens": 1011,
+        "moe_elapsed_ms": 24.05,
+        "gepa_reflection_note": "GEPA_OK[NAD-04-THELIBRARY-CONTRACT]: Full decision rubric satisfied (+0.47 NAD lift in 24.05ms)."
+      },
+      {
+        "task_id": "NAD-05-CLAIMIFY-ABSTENTION",
+        "question": "Which lab or paper provides our abstention-capable atomic claim extraction pattern?",
+        "bare_score": 0.4167,
+        "moe_score": 1.0,
+        "nad_delta": 0.5833,
+        "bare_matched_patterns": [
+          "abstain|abstention|disambiguat|decomposition"
+        ],
+        "moe_matched_patterns": [
+          "Claimify|Microsoft",
+          "abstain|abstention|disambiguat|decomposition",
+          "PROF-MSR-CLAIMIFY|2502\\.10855|arxiv"
+        ],
+        "moe_tokens": 1144,
+        "moe_elapsed_ms": 20.43,
+        "gepa_reflection_note": "GEPA_OK[NAD-05-CLAIMIFY-ABSTENTION]: Full decision rubric satisfied (+0.58 NAD lift in 20.43ms)."
+      }
+    ],
+    "local_gbnf_extraction_benchmark": {
+      "measured_date": "2026-12-11",
+      "task": "6-case ClaimifyAtom strict json_schema extraction + pronoun ambiguity abstention",
+      "models": [
+        {
+          "model": "qwen2.5:3b",
+          "license": "Qwen Research License (non-commercial)",
+          "load_seconds": 1.55,
+          "total_seconds": 3.29,
+          "peak_vram_mb": 3126,
+          "schema_valid": "6/6",
+          "accuracy": "6/6",
+          "accuracy_pct": 100.0,
+          "negative_finding": null
+        },
+        {
+          "model": "qwen3:4b",
+          "license": "Apache-2.0",
+          "load_seconds": 5.93,
+          "total_seconds": 13.71,
+          "peak_vram_mb": 3870,
+          "schema_valid": "0/6",
+          "accuracy": "0/6",
+          "accuracy_pct": 0.0,
+          "negative_finding": "Thinking checkpoint (Qwen3-4B-Thinking-2507) exhausted max_tokens=160 inside reasoning tokens before emitting JSON content, yielding 0/6 schema validity."
+        },
+        {
+          "model": "qwen2.5-coder:7b",
+          "license": "Apache-2.0",
+          "load_seconds": 10.84,
+          "total_seconds": 13.77,
+          "peak_vram_mb": 5535,
+          "schema_valid": "6/6",
+          "accuracy": "6/6",
+          "accuracy_pct": 100.0,
+          "negative_finding": null
+        }
+      ]
+    }
+  }
+}

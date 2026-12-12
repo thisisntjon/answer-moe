@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "answer-moe"
+version = "0.1.0"
+description = "SSR Federated Answer-Finder MoE, Bi-Temporal Living Knowledge Inventory, and AST-sandboxed SymPy verifier"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.10",
+    "tiktoken>=0.7",
+    "httpx>=0.27",
+    "fastmcp>=2.0",
+    "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+math = ["sympy>=1.12"]
+zim = ["libzim>=3.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+answer-moe = "answer_moe.router.cli:main"
+ssr-sympy-verifier = "ssr_sympy_verifier.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
