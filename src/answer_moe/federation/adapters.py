@@ -36,6 +36,7 @@ DEFAULT_FORT_KNOX_DIR = get_fort_knox_dir()
 DEFAULT_ZIM_PATH = get_zim_path()
 
 _STOPWORDS = frozenset({
+    "in", "or", "to", "of", "is", "on", "at", "by", "as", "an", "be", "it", "we", "do", "no",
     "the", "and", "for", "that", "this", "with", "from", "what", "when", "where", "which",
     "who", "how", "why", "are", "was", "were", "can", "does", "did", "about", "into", "our",
     "your", "have", "has", "had", "not", "but", "all", "any", "use", "using", "best", "most",
@@ -251,9 +252,12 @@ class RsiInventoryAdapter:
                         )
                     )
 
-            # 2. Claims + Tabu lexical match (fast over 1,038 claims + 16 tabus)
-            like_clauses = " OR ".join("lower(statement) LIKE ?" for _ in terms[:6])
-            params = [f"%{t}%" for t in terms[:6]]
+            # 2. Claims + Tabu lexical match (fast over 1,038 claims + 16 tabus; escape SQL LIKE wildcards)
+            like_clauses = " OR ".join("lower(statement) LIKE ? ESCAPE '\\'" for _ in terms[:6])
+            params = [
+                "%" + t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+                for t in terms[:6]
+            ]
             claim_rows = con.execute(
                 f"SELECT claim_id, statement, status, quote, source_uri FROM claims WHERE {like_clauses} LIMIT ?",
                 (*params, limit * 3),

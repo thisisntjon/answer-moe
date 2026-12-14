@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from answer_moe.config import get_cas_dir, get_quarantine_dir
 
 DEFAULT_CAS_DIR = get_cas_dir()
 DEFAULT_QUARANTINE_DIR = get_quarantine_dir()
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class LocalCAS:
@@ -22,6 +24,8 @@ class LocalCAS:
 
     def _blob_path(self, sha256_hex: str) -> Path:
         norm = sha256_hex.strip().lower()
+        if not _SHA256_HEX_RE.fullmatch(norm):
+            raise ValueError(f"Invalid SHA-256 hex digest for CAS path: {sha256_hex!r}")
         return self.cas_dir / "sha256" / norm[:2] / f"{norm}.bin"
 
     def archive_bytes(self, raw_bytes: bytes, source_uri: str) -> tuple[str, Path]:

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ipaddress
 import re
+import unicodedata
 from datetime import date, datetime, timezone
 from typing import Any, Literal, Optional
 from urllib.parse import urlparse
@@ -34,6 +36,7 @@ RecordType = Literal[
 
 SEO_BLOCKED_HOSTS = frozenset({
     "geeksforgeeks.org",
+    "w3schools.com",
     "analyticsvidhya.com",
     "towardsdatascience.com",
     "medium.com",
@@ -46,22 +49,69 @@ SEO_BLOCKED_HOSTS = frozenset({
     "aitoolsdirectory.com",
 })
 
+_REDIRECT_SHORTENER_HOSTS = frozenset({
+    "bit.ly",
+    "t.co",
+    "tinyurl.com",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+})
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_CTRL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
+_OBFUSCATED_IP_RE = re.compile(r"^(?:0x[0-9a-f]+|0[0-7]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|0[0-7]+|[0-9]+)){0,3}$")
 
 
 def _validate_primary_uri(uri: str, *, allow_local: bool = True) -> str:
+    if not isinstance(uri, str) or _CTRL_CHAR_RE.search(uri):
+        raise ValueError("Control characters disallowed in source_uri")
     cleaned = uri.strip()
     if not cleaned:
         raise ValueError("source_uri must be non-empty")
-    if cleaned.startswith(("http://", "https://")):
-        host = (urlparse(cleaned).hostname or "").lower().removeprefix("www.")
-        if host in SEO_BLOCKED_HOSTS:
+    lower = cleaned.lower()
+    if lower.startswith(("http://", "https://")):
+        parsed = urlparse(cleaned)
+        netloc = parsed.netloc
+        if not netloc or "@" in netloc or "\\" in netloc or "%" in netloc:
+            raise ValueError(f"Unsafe authority/userinfo/encoding in source_uri: {cleaned}")
+        if parsed.username is not None or parsed.password is not None:
+            raise ValueError("Embedded credentials/userinfo disallowed in source_uri")
+        if any(ord(ch) > 127 for ch in netloc):
+            raise ValueError(f"Non-ASCII/IDN host blocked by TABU-MOE-05: {netloc}")
+        raw_host = (parsed.hostname or "").lower()
+        if not raw_host or raw_host.startswith(".") or ".." in raw_host:
+            raise ValueError(f"Missing or malformed host in source_uri: {cleaned}")
+        host = unicodedata.normalize("NFKC", raw_host).rstrip(".")
+        if not host or any(lbl.startswith("xn--") for lbl in host.split(".")):
+            raise ValueError(f"Punycode/IDN host blocked by TABU-MOE-05: {host}")
+        if host == "localhost" or host.endswith((".localhost", ".local", ".internal", ".home.arpa")):
+            raise ValueError(f"Local/internal SSRF host blocked by TABU-MOE-05: {host}")
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            if _OBFUSCATED_IP_RE.fullmatch(host):
+                raise ValueError(f"Obfuscated numeric IP host blocked by TABU-MOE-05: {host}")
+        else:
+            target = ip.ipv4_mapped if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped else ip
+            if (
+                not target.is_global
+                or target.is_private
+                or target.is_loopback
+                or target.is_link_local
+                or target.is_multicast
+                or target.is_reserved
+                or target.is_unspecified
+            ):
+                raise ValueError(f"Non-public/SSRF IP address blocked by TABU-MOE-05: {host}")
+        if any(host == b or host.endswith("." + b) for b in SEO_BLOCKED_HOSTS):
             raise ValueError(f"SEO/aggregator domain blocked by TABU-MOE-05: {host}")
+        if any(host == s or host.endswith("." + s) for s in _REDIRECT_SHORTENER_HOSTS) or (
+            (host == "google.com" or host.endswith(".google.com")) and parsed.path.rstrip("/") == "/url"
+        ):
+            raise ValueError(f"URL shortener/open-redirect blocked by TABU-MOE-05: {host}")
         return cleaned
-    if allow_local and (
-        cleaned.startswith(("local://", "zim://", "cas://"))
-        or re.match(r"^[A-Za-z]:[\\/]", cleaned)
-    ):
+    if allow_local and lower.startswith(("local://", "zim://", "cas://")):
         return cleaned
     raise ValueError(f"Unsupported or non-canonical source_uri: {cleaned}")
 
@@ -186,6 +236,7 @@ class TabuRule(FrozenContract):
     forbidden_pattern: str = Field(min_length=3, max_length=400)
     forbidden_regex: Optional[str] = None
     mandatory_guardrail: str = Field(min_length=5, max_length=500)
+    domain: str = Field(default="global", min_length=1, max_length=64)
 
 
 class TabuCheckResult(FrozenContract):
@@ -194,6 +245,7 @@ class TabuCheckResult(FrozenContract):
     passed: bool
     checked_rules: int = Field(ge=0)
     violations: list[dict[str, str]] = Field(default_factory=list)
+    warnings: list[dict[str, str]] = Field(default_factory=list)
 
 
 class QuerySpec(FrozenContract):

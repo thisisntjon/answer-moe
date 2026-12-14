@@ -37,21 +37,6 @@ class SleepConsolidationReport:
 
 def _ensure_telemetry_table(db_path: Path) -> None:
     init_living_db(db_path)
-    con = sqlite3.connect(db_path)
-    try:
-        con.execute(
-            """
-            CREATE TABLE IF NOT EXISTS retrieval_telemetry (
-                record_id TEXT PRIMARY KEY,
-                retrieval_count INTEGER NOT NULL DEFAULT 0,
-                positive_nad_count INTEGER NOT NULL DEFAULT 0,
-                last_retrieved_at TEXT
-            );
-            """
-        )
-        con.commit()
-    finally:
-        con.close()
 
 
 def record_retrieval_outcome(
@@ -220,24 +205,17 @@ def run_sleep_consolidation(
                         }
                     )
 
-        # 4. Optional zero-NAD eviction (soft-expire via expired_at, preserving full audit history)
+        # 4. Optional zero-NAD eviction (soft-expire via expired_at + explicit superseded_by marker, incremental FTS5)
         if apply_evictions and report.zero_nad_candidates:
             con.execute("BEGIN IMMEDIATE;")
             for rid in report.zero_nad_candidates:
                 con.execute(
-                    "UPDATE verified_records SET expired_at = ?, epistemic_state = 'SUPERSEDED' WHERE record_id = ?",
+                    "UPDATE verified_records SET expired_at = ?, epistemic_state = 'SUPERSEDED', "
+                    "superseded_by = COALESCE(superseded_by, 'EVICTED_ZERO_NAD') WHERE record_id = ?",
                     (now_iso, rid),
                 )
+                con.execute("DELETE FROM records_fts WHERE record_id = ?;", (rid,))
                 report.evicted_ids.append(rid)
-            con.execute("DELETE FROM records_fts;")
-            con.execute(
-                """
-                INSERT INTO records_fts (record_id, record_type, statement, scope, falsifier, verbatim_quote)
-                SELECT record_id, record_type, statement, scope, falsifier, verbatim_quote
-                FROM verified_records
-                WHERE invalid_at IS NULL AND expired_at IS NULL;
-                """
-            )
             con.commit()
     finally:
         con.close()

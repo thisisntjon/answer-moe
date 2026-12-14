@@ -4,10 +4,38 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import unicodedata
 from pathlib import Path
 from typing import Iterable, Optional
 
 from answer_moe.contracts.schemas import RoutingPlan, TabuCheckResult, TabuRule
+
+_CONFUSABLES_TRANS = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c",
+    "\u0445": "x", "\u0443": "y", "\u0456": "i", "\u0442": "t", "\u043c": "m",
+    "\u043d": "h", "\u043a": "k", "\u0432": "b", "\u03b1": "a", "\u03bf": "o",
+    "\u03c1": "p", "\u03b5": "e", "\u03ba": "k", "\u03c4": "t", "\u03c7": "x",
+    "\u0410": "A", "\u0415": "E", "\u041e": "O", "\u0420": "P", "\u0421": "C",
+    "\u0425": "X", "\u0422": "T", "\u041c": "M", "\u041d": "H", "\u041a": "K", "\u0412": "B",
+})
+_BLOCKING_SEVERITIES = frozenset({"CRITICAL", "HIGH", "MEDIUM"})
+_MAX_EXTERNAL_REGEX_LEN = 300
+_NESTED_QUANT_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*?{]")
+
+
+def _normalize_for_tabu(text: str) -> str:
+    stripped = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    return unicodedata.normalize("NFKC", stripped).translate(_CONFUSABLES_TRANS)
+
+
+def _safe_external_regex(pattern: Optional[str]) -> Optional[str]:
+    if not pattern or len(pattern) > _MAX_EXTERNAL_REGEX_LEN or _NESTED_QUANT_RE.search(pattern):
+        return None
+    try:
+        re.compile(pattern, flags=re.IGNORECASE | re.DOTALL)
+    except re.error:
+        return None
+    return pattern
 
 CANONICAL_TABU_MOE_RULES: tuple[TabuRule, ...] = (
     TabuRule(
@@ -17,7 +45,7 @@ CANONICAL_TABU_MOE_RULES: tuple[TabuRule, ...] = (
         empirical_source="arXiv:2503.13657 (MAST FC2 32.35%); arXiv:2512.08296 (17.2x error amplification)",
         forbidden_pattern="Concurrent write-capable subagents editing coupled code, schemas, or inventory tables",
         forbidden_regex=r"\bparallel[_\s-]*writer\b|\bconcurrent[_\s-]*schema[_\s-]*write\b",
-        mandatory_guardrail="Enforce Read-Parallel / Write-Single-Threaded architecture; serialize all mutations",
+        mandatory_guardrail="Enforce Read-Parallel / Write-Single-Threaded single-writer airlock; serialize all memory writes",
     ),
     TabuRule(
         tabu_id="TABU-MOE-02",
@@ -51,9 +79,9 @@ CANONICAL_TABU_MOE_RULES: tuple[TabuRule, ...] = (
         name="UNVERIFIED_CITATION_PASSTHROUGH",
         severity="CRITICAL",
         empirical_source="Tow Center CJR (>60% citation error); HalluHard (~30.2%); DeepResearch Bench (18.6%-22.0%)",
-        forbidden_pattern="Persisting deep-research claims or SEO blogs without primary-source quote entailment",
-        forbidden_regex=r"\bclaim_truth\s*[:=]\s*['\"]true['\"]|\bskip[_\s-]*entailment\b",
-        mandatory_guardrail="Enforce Primary-Source Quote-to-Claim Entailment Gate + Claimify abstention",
+        forbidden_pattern="Persisting deep-research claims, memory writes, or SEO blogs without primary-source quote entailment",
+        forbidden_regex=r"""(?:\b|['"])claim_truth['"]?\s*[:=]\s*['"]?true\b|\bskip[_\s-]*entailment\b""",
+        mandatory_guardrail="Enforce Primary-Source Quote-to-Claim Entailment Gate (bespoke-minicheck / single-writer airlock) + Claimify abstention",
     ),
     TabuRule(
         tabu_id="TABU-MOE-06",
@@ -129,7 +157,7 @@ def load_rsi_tabus_readonly(rsi_db_path: Path) -> list[TabuRule]:
                 severity=sev,  # type: ignore[arg-type]
                 empirical_source="rsi_knowledge.db:tabu_constraints",
                 forbidden_pattern=str(r["failure_archetype"] or r["name"]),
-                forbidden_regex=r["forbidden_regex"] or None,
+                forbidden_regex=_safe_external_regex(r["forbidden_regex"]),
                 mandatory_guardrail=str(r["description"] or "Blocked by RSI Tabu immune constraint")[:500],
             )
         )
@@ -148,25 +176,36 @@ class TabuGate:
                     self.rules.append(rule)
                     seen.add(rule.tabu_id)
 
-    def check_text(self, text: str) -> TabuCheckResult:
+    def check_text(self, text: str, *, domain: Optional[str] = None) -> TabuCheckResult:
         """Scan candidate code, prompt, or plan text against active Tabu regexes."""
+        norm = _normalize_for_tabu(text)
+        active = [r for r in self.rules if domain is None or r.domain in ("global", domain)]
         violations: list[dict[str, str]] = []
-        for rule in self.rules:
+        warnings: list[dict[str, str]] = []
+        for rule in active:
             if not rule.forbidden_regex:
                 continue
             try:
-                if re.search(rule.forbidden_regex, text, flags=re.IGNORECASE):
-                    violations.append(
-                        {
-                            "tabu_id": rule.tabu_id,
-                            "name": rule.name,
-                            "severity": rule.severity,
-                            "guardrail": rule.mandatory_guardrail,
-                        }
-                    )
+                if re.search(rule.forbidden_regex, norm, flags=re.IGNORECASE | re.DOTALL):
+                    hit = {
+                        "tabu_id": rule.tabu_id,
+                        "name": rule.name,
+                        "severity": rule.severity,
+                        "domain": rule.domain,
+                        "guardrail": rule.mandatory_guardrail,
+                    }
+                    if rule.severity in _BLOCKING_SEVERITIES:
+                        violations.append(hit)
+                    else:
+                        warnings.append(hit)
             except re.error:
                 continue
-        return TabuCheckResult(passed=not violations, checked_rules=len(self.rules), violations=violations)
+        return TabuCheckResult(
+            passed=not violations,
+            checked_rules=len(active),
+            violations=violations,
+            warnings=warnings,
+        )
 
     def check_routing_plan(self, plan: RoutingPlan) -> TabuCheckResult:
         """Verify structural TABU-MOE-02/03 constraints on a RoutingPlan."""
@@ -178,12 +217,27 @@ class TabuGate:
         return TabuCheckResult(passed=not violations, checked_rules=2, violations=violations)
 
     def relevant_warnings(self, query: str, limit: int = 4) -> list[str]:
-        """Return compact Tabu warning lines matching keywords in a query."""
-        tokens = {t for t in re.findall(r"[a-z0-9_]+", query.lower()) if len(t) >= 3}
+        """Return compact Tabu warning lines matching non-stopword stemmed keywords in a query."""
+        _stops = frozenset({
+            "the", "and", "for", "that", "this", "with", "from", "what", "when", "where", "which",
+            "who", "how", "why", "are", "was", "were", "can", "does", "did", "about", "into", "our",
+            "your", "have", "has", "had", "not", "but", "all", "any", "use", "using", "govern",
+            "rules", "rule", "system", "ssr", "should", "must", "need",
+        })
+
+        def _stem(tok: str) -> str:
+            for suf in ("ting", "ing", "ies", "es", "ed", "s"):
+                if len(tok) > len(suf) + 3 and tok.endswith(suf):
+                    return tok[: -len(suf)]
+            return tok
+
+        q_stems = {_stem(t) for t in re.findall(r"[a-z0-9_]+", query.lower()) if len(t) >= 3 and t not in _stops}
         scored: list[tuple[int, TabuRule]] = []
         for rule in self.rules:
             hay = f"{rule.tabu_id} {rule.name} {rule.forbidden_pattern} {rule.mandatory_guardrail}".lower()
-            hits = sum(1 for t in tokens if t in hay)
+            h_tokens = re.findall(r"[a-z0-9_]+", hay)
+            h_stems = {_stem(t) for t in h_tokens}
+            hits = sum(1 for s in q_stems if s in h_stems or any(ht.startswith(s) for ht in h_tokens))
             if hits > 0:
                 scored.append((hits, rule))
         scored.sort(key=lambda pair: (-pair[0], pair[1].tabu_id))

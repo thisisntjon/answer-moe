@@ -1,0 +1,163 @@
+{
+  "schema": "answer_moe_v02_public_shootout_receipt_v1",
+  "run_tag": "PROG06-04-V02-CLEAN",
+  "generated_date": "2026-12-14",
+  "tested_clean_commit": "e40cae190e35e060f523647282e693c8c19df86a",
+  "tested_git_clean": true,
+  "executed_source_file_count": 63,
+  "executed_source_tree_sha256": "c0ac4dc192bd97a537cfd7423189a247ea6da1f033304d6b190750e3caf0f203",
+  "hardware_class": "single 12 GB consumer GPU (12282 MiB VRAM, 11600 MiB safe cap)",
+  "direct_local_only": true,
+  "squire_or_cloud_used": false,
+  "benchmark_id": "answer-moe-v0.2-permissive-shootout",
+  "benchmark_sha256": "4814775463f5e20ffa85757203b0a5f384db5f3b16a580439ac2c61d2ddabaee",
+  "is_historical_v01_six_case_reproduction": false,
+  "corpus_disclosures": {
+    "airlock_60": "Frozen controlled engineering fixture benchmark (60 cases); statements are fixture inputs, not newly fact-checked world truth.",
+    "paired_nad_5": "Isolated synthetic public starter fixtures (data/public_fixtures/ + fresh starter_knowledge_inventory.json); zero private silos accessed."
+  },
+  "promoted_permissive_defaults": {
+    "embed": {
+      "model": "bge-m3:latest",
+      "license": "MIT"
+    },
+    "fast_json": {
+      "model": "qwen3:8b",
+      "license": "Apache-2.0",
+      "reasoning_off": true,
+      "gguf_blob_sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+      "gguf_header_prefix_sha256": "a9c05dc6507a91a88d84a156b8f4af1bc999ab298eb5de6b3e70d2d45a2ae999",
+      "license_layer_sha256": "d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12"
+    },
+    "entailment": {
+      "model": "hf.co/ibm-granite/granite-guardian-3.3-8b-GGUF:latest",
+      "license": "Apache-2.0",
+      "adapter": "GraniteGuardianAdapter (criteria_id=groundedness, inverted polarity)",
+      "gguf_blob_sha256": "b4fa861b5163373413d9659c22e344e6206baad824ead17226b2058e54d14587",
+      "gguf_header_prefix_sha256": "0113f591f4a84b5887f148b67f83c4c5dada1bf3d8a61519df2d9faf1848756b"
+    }
+  },
+  "results": {
+    "gbnf_8_task_json": {
+      "qwen3:8b": {
+        "license": "Apache-2.0",
+        "reasoning_off": true,
+        "passed": 8,
+        "errors": 0,
+        "total": 8,
+        "peak_vram_mb": 6087
+      },
+      "mistral-nemo:12b": {
+        "license": "Apache-2.0",
+        "reasoning_off": true,
+        "passed": 8,
+        "errors": 0,
+        "total": 8,
+        "peak_vram_mb": 7940
+      },
+      "qwen2.5-coder:7b": {
+        "license": "Apache-2.0",
+        "reasoning_off": true,
+        "passed": 7,
+        "errors": 0,
+        "total": 8,
+        "peak_vram_mb": 5455,
+        "note": "Missed V2-GBNF-04 by resolving 'The former/the latter' to placeholder 'Approach A/Approach B'."
+      }
+    },
+    "entailment_30_case_paired": {
+      "hf.co/ibm-granite/granite-guardian-3.3-8b-GGUF:latest": {
+        "license": "Apache-2.0",
+        "authentic_admitted": 13,
+        "authentic_total": 15,
+        "decorative_false_admits": 0,
+        "decorative_total": 10,
+        "positive_math_admitted": 5,
+        "positive_math_total": 5,
+        "total_correct": 28,
+        "total": 30,
+        "peak_vram_mb": 6517,
+        "note": "Rejected V2-AUTH-04 and V2-AUTH-08 (both also rejected by MiniCheck control arm on strict wording drift)."
+      },
+      "bespoke-minicheck:7b": {
+        "license": "CC-BY-NC-4.0 (control-only, never default)",
+        "authentic_admitted": 12,
+        "authentic_total": 15,
+        "decorative_false_admits": 0,
+        "decorative_total": 10,
+        "positive_math_admitted": 5,
+        "positive_math_total": 5,
+        "total_correct": 27,
+        "total": 30,
+        "peak_vram_mb": 5968
+      }
+    },
+    "airlock_60_end_to_end_granite": {
+      "passed": 53,
+      "total": 60,
+      "by_category": {
+        "uri_firewall_blocked": "5/5",
+        "ambiguous_or_speculative": "10/10",
+        "chamber_3a_math": "10/10",
+        "decorative_or_partial_quote": "10/10",
+        "authentic_grounded": "12/15",
+        "bitemporal_multihop": "6/10"
+      },
+      "honest_notes": [
+        "V2-AUTH-06 triggered TabuGate TABU-MOE-08 on literal phrase 'append-only memory' in literature text.",
+        "Granite Guardian strictly rejected 4 multi-hop fixtures containing paraphrase terms absent from the verbatim quote (e.g., 'on Neo4j' in V2-HOP-04A)."
+      ]
+    },
+    "paired_nad_5_task_live": {
+      "baseline_model": "qwen3:8b (Apache-2.0, bare parametric, reasoning_off=true)",
+      "mean_bare_score": 0.375,
+      "mean_moe_score": 1.0,
+      "mean_nad_delta": 0.625,
+      "positive_lift_count": 5,
+      "total_tasks": 5,
+      "moe_forbidden_hits": 0,
+      "raw_moe_packets_and_eval_text_persisted": true,
+      "passed": true
+    },
+    "live_hardware_pytest_suite": {
+      "passed": 3,
+      "total": 3,
+      "elapsed_s": 31.79,
+      "tests": [
+        "test_m3_sequential_gpu_lease_cycle_under_12gb_vram (bge-m3 + qwen3:8b + granite-guardian-3.3-8b)",
+        "test_m5_live_20_case_adversarial_airlock_exam (20/20 with Apache-2.0 granite-guardian-3.3-8b)",
+        "test_m6_live_paired_nad_beats_bare_llm_baseline (Apache-2.0 qwen3:8b baseline)"
+      ]
+    },
+    "cpu_pytest_matrices": {
+      "dev_math": "78 passed, 5 skipped",
+      "simulated_no_math": "73 passed, 10 skipped",
+      "delivery_safety_and_preflight": "14 passed"
+    }
+  },
+  "lifecycle_and_safety": {
+    "elapsed_s": 149.59,
+    "bounded_wall_s": 175.531,
+    "hard_timeout_cap_s": 885,
+    "plan_hard_cap_s": 900,
+    "timed_out": false,
+    "vram_continuous_sample_count": 375,
+    "vram_continuous_peak_mb": 7940,
+    "vram_cap_mb": 11600,
+    "vram_pre_mb": 932,
+    "vram_post_mb": 897,
+    "spawned_llama_server_pids_count": 29,
+    "live_owned_pids_after": 0,
+    "outer_lock_released": true,
+    "cleanup_all_clean": true
+  },
+  "private_receipt_pins": {
+    "result_json_sha256": "cda7ae1725d5024257464a7d40f30747e99d598f8a3242d698ef005b6c18d1b4",
+    "cleanup_proof_sha256": "1c5aed5e754de4e0cb787545bd1bbfe288e05c81dda27946f597c63aa5c00aad",
+    "runtime_pins_sha256": "80def8803a6c963abae6594e6b8df7f50d76a30cc654952749ebca1516835b5f",
+    "per_case_gbnf_sha256": "150c8b18f80d449cf65353701e6ca8755de272569e90d576c89d394f9351cb21",
+    "per_case_entailment_sha256": "ee4f8ec76a83f97b3dba0a1abf6191792c10f159aac201fc3bea600bedd73663",
+    "per_case_airlock_60_sha256": "d35067d5bab9711b55e5ef37c68aa43752afdc276e8cccf811afaa07786073c5",
+    "per_case_nad_sha256": "b10b2f2b0fd6fcfe1b4cc552ba55a60b0bd4f768f344fd49474f7675dc8d0cff"
+  }
+}

@@ -47,8 +47,8 @@ def build_parser() -> argparse.ArgumentParser:
     tp.add_argument("text")
 
     ep = sub.add_parser("eval-nad", help="Run paired Next-Attempt Decision Delta (NAD) benchmark")
-    ep.add_argument("--live-llm-baseline", action="store_true", help="Compare against live bare local qwen2.5:3b")
-    ep.add_argument("--baseline-model", default="qwen2.5:3b")
+    ep.add_argument("--live-llm-baseline", action="store_true", help="Compare against live bare local Apache-2.0 qwen3:8b")
+    ep.add_argument("--baseline-model", default="qwen3:8b")
 
     slp = sub.add_parser("sleep", help="Run overnight sleep-time consolidation (TTL, watchlist, zero-NAD audit, wiki)")
     slp.add_argument("--live-watchlist", action="store_true", help="Query GitHub API for live repo push/star deltas")

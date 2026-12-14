@@ -161,7 +161,7 @@ class BiTemporalInventoryWriter:
                 con.execute("PRAGMA foreign_keys = ON;")
                 con.execute("BEGIN IMMEDIATE;")
 
-                # 1. Scan active rows of same record_type for temporal updates / contradictions
+                # 1. Identify conflicting active rows BEFORE mutating (insert new record first for FK safety)
                 active_rows = con.execute(
                     """
                     SELECT record_id, statement, valid_at, topic_key, source_uri
@@ -184,37 +184,38 @@ class BiTemporalInventoryWriter:
                         old_source_uri=str(row["source_uri"]),
                         new_source_uri=record.provenance.source_uri,
                     ):
-                        old_id = str(row["record_id"])
-                        con.execute(
-                            """
-                            UPDATE verified_records
-                            SET epistemic_state = 'SUPERSEDED',
-                                invalid_at = ?,
-                                expired_at = ?,
-                                superseded_by = ?
-                            WHERE record_id = ?
-                            """,
-                            (record.valid_at.isoformat(), now_iso, record.record_id, old_id),
-                        )
-                        con.execute(
-                            """
-                            INSERT OR IGNORE INTO relations (
-                                source_id, target_id, relation_type, valid_at, created_at, metadata_json
-                            ) VALUES (?, ?, 'supersedes', ?, ?, ?)
-                            """,
-                            (record.record_id, old_id, record.valid_at.isoformat(), now_iso, "{}"),
-                        )
-                        superseded_ids.append(old_id)
+                        superseded_ids.append(str(row["record_id"]))
 
-                # 2. Insert or replace canonical VerifiedRecord
+                # 2. Upsert canonical VerifiedRecord FIRST (ON CONFLICT DO UPDATE preserves FK children)
                 con.execute(
                     """
-                    INSERT OR REPLACE INTO verified_records (
+                    INSERT INTO verified_records (
                         record_id, record_type, memory_network, claim_truth, epistemic_state,
                         statement, scope, falsifier, caveats_json, entailment_verdict,
                         entailment_verifier, source_uri, source_sha256, verbatim_quote,
                         valid_at, invalid_at, created_at, expired_at, superseded_by, ttl_days, topic_key
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(record_id) DO UPDATE SET
+                        record_type = excluded.record_type,
+                        memory_network = excluded.memory_network,
+                        claim_truth = excluded.claim_truth,
+                        epistemic_state = excluded.epistemic_state,
+                        statement = excluded.statement,
+                        scope = excluded.scope,
+                        falsifier = excluded.falsifier,
+                        caveats_json = excluded.caveats_json,
+                        entailment_verdict = excluded.entailment_verdict,
+                        entailment_verifier = excluded.entailment_verifier,
+                        source_uri = excluded.source_uri,
+                        source_sha256 = excluded.source_sha256,
+                        verbatim_quote = excluded.verbatim_quote,
+                        valid_at = excluded.valid_at,
+                        invalid_at = excluded.invalid_at,
+                        created_at = excluded.created_at,
+                        expired_at = excluded.expired_at,
+                        superseded_by = excluded.superseded_by,
+                        ttl_days = excluded.ttl_days,
+                        topic_key = excluded.topic_key
                     """,
                     (
                         record.record_id,
@@ -241,16 +242,46 @@ class BiTemporalInventoryWriter:
                     ),
                 )
 
-                # 3. Rebuild records_fts strictly from ACTIVE (non-superseded) rows so stale facts never pollute FTS!
-                con.execute("DELETE FROM records_fts;")
-                con.execute(
-                    """
-                    INSERT INTO records_fts (record_id, record_type, statement, scope, falsifier, verbatim_quote)
-                    SELECT record_id, record_type, statement, scope, falsifier, verbatim_quote
-                    FROM verified_records
-                    WHERE invalid_at IS NULL AND expired_at IS NULL;
-                    """
-                )
+                # 3. Supersede conflicting older rows AFTER new row exists (satisfies FK superseded_by -> record_id)
+                for old_id in superseded_ids:
+                    con.execute(
+                        """
+                        UPDATE verified_records
+                        SET epistemic_state = 'SUPERSEDED',
+                            invalid_at = ?,
+                            expired_at = ?,
+                            superseded_by = ?
+                        WHERE record_id = ?
+                        """,
+                        (record.valid_at.isoformat(), now_iso, record.record_id, old_id),
+                    )
+                    con.execute(
+                        """
+                        INSERT OR IGNORE INTO relations (
+                            source_id, target_id, relation_type, valid_at, created_at, metadata_json
+                        ) VALUES (?, ?, 'supersedes', ?, ?, ?)
+                        """,
+                        (record.record_id, old_id, record.valid_at.isoformat(), now_iso, "{}"),
+                    )
+
+                # 4. Incremental O(1) active-only FTS5 sync (remove superseded/updated IDs, index new active row)
+                for stale_id in (*superseded_ids, record.record_id):
+                    con.execute("DELETE FROM records_fts WHERE record_id = ?;", (stale_id,))
+                if record.invalid_at is None and record.expired_at is None:
+                    con.execute(
+                        """
+                        INSERT INTO records_fts (record_id, record_type, statement, scope, falsifier, verbatim_quote)
+                        VALUES (?, ?, ?, ?, ?, ?);
+                        """,
+                        (
+                            record.record_id,
+                            record.record_type,
+                            record.statement,
+                            record.scope,
+                            record.falsifier,
+                            record.provenance.verbatim_quote,
+                        ),
+                    )
                 con.commit()
             except Exception:
                 con.rollback()

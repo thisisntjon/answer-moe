@@ -85,7 +85,7 @@ async def run_skeptic_falsifier(
             audit_caveats.append(f"Hardware fit warning on {f.title}: mentions >12 GB VRAM / cluster scale; verify RTX 4070 SUPER 12 GB fit.")
     if not findings and not audit_caveats:
         audit_caveats.append(
-            "Zero external adversarial papers matched within call budget; treat all external claims as unverified (claim_truth=not_assessed) until M5 bespoke-minicheck entailment & local test pass."
+            "Zero external adversarial papers matched within call budget; treat all external claims as unverified (claim_truth=not_assessed) until M5 entailment airlock & local test pass."
         )
     if audit_caveats:
         anchor = safe_provenance(

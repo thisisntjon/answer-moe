@@ -167,13 +167,13 @@ def score_response_against_rubric(
 def run_bare_local_llm_baseline(
     questions: Sequence[str],
     *,
-    model: str = "qwen2.5:3b",
+    model: str = "qwen3:8b",
     rack: Optional[LocalModelRack] = None,
 ) -> list[str]:
     """Generate genuine ungrounded parametric answers in ONE GPU lease for paired NAD comparison."""
     model_rack = rack or LocalModelRack()
     outputs: list[str] = []
-    with model_rack.lease.acquire(model, mode="chat", num_ctx=2048) as srv:
+    with model_rack.lease.acquire(model, mode="chat", num_ctx=2048, reasoning_off=True) as srv:
         for q in questions:
             r = httpx.post(
                 f"{srv.base_url}/v1/chat/completions",
@@ -185,6 +185,7 @@ def run_bare_local_llm_baseline(
                         },
                         {"role": "user", "content": q},
                     ],
+                    "chat_template_kwargs": {"enable_thinking": False},
                     "temperature": 0.0,
                     "max_tokens": 220,
                 },
@@ -201,7 +202,7 @@ def evaluate_paired_nad(
     engine: Optional[WalkingSkeletonEngine] = None,
     baseline_fn: Optional[Callable[[str], str]] = None,
     use_live_llm_baseline: bool = False,
-    baseline_model: str = "qwen2.5:3b",
+    baseline_model: str = "qwen3:8b",
     log_dir: Optional[Path] = DEFAULT_EVAL_LOGS_DIR,
 ) -> NADBenchmarkReport:
     """Run paired NAD evaluation: bare ungrounded baseline vs grounded Answer-Finder MoE."""

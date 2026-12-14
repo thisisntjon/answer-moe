@@ -7,9 +7,16 @@ import hashlib
 import re
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from answer_moe.config import REPO_ROOT
+from answer_moe.contracts import SEO_BLOCKED_HOSTS
+
+_SECRET_RE = re.compile(
+    r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{16,}|"
+    r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{16,}"
+)
 
 WEB_DIR = REPO_ROOT / "web_preview"
 HTML_PATH = WEB_DIR / "index.html"
@@ -63,8 +70,29 @@ def test_web_preview_byte_budgets_routes_gates_and_sha256_manifest() -> None:
     assert "script-src 'self'" in html and "style-src 'self'" in html and "connect-src 'self'" in html
     for code_name, code in (("answer-airlock.js", js), ("airlock-svg-stage.js", stage), ("airlock-charts.js", charts), ("airlock-sandbox.js", sb), ("loader.js", loader)):
         assert ".innerHTML" not in code, f".innerHTML forbidden in {code_name}"
+        assert ".outerHTML" not in code, f".outerHTML forbidden in {code_name}"
+        assert "insertAdjacentHTML" not in code, f"insertAdjacentHTML forbidden in {code_name}"
+        assert "eval(" not in code and "new Function(" not in code, f"dynamic eval forbidden in {code_name}"
         assert ".style." not in code, f"inline .style mutation forbidden in {code_name}"
-        assert "setAttribute('style'" not in code, f"inline style attr forbidden in {code_name}"
+        assert "setAttribute('style'" not in code and 'setAttribute("style"' not in code, f"inline style attr forbidden in {code_name}"
+
+    # Verify og-answer-airlock.svg is valid XML, <= 16 KB, and free of scripts/event handlers
+    assert len(og.encode("utf-8")) <= 16_384, "og-answer-airlock.svg exceeds 16 KB ceiling"
+    ET.fromstring(og)
+    assert "<script" not in og.lower() and not re.search(r"\bon[a-z]+\s*=", og, flags=re.IGNORECASE)
+
+    # Verify Astro template also satisfies zero inline script/event/style rules
+    astro_txt = ASTRO_PATH.read_text(encoding="utf-8")
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", astro_txt, flags=re.IGNORECASE)
+    assert not re.search(r"\bon[a-z]+\s*=", astro_txt, flags=re.IGNORECASE)
+
+    # Python-vs-JS SEO blocklist parity: Python must remain a strict superset of browser sandbox SEO_BLOCKED
+    m_seo = re.search(r"SEO_BLOCKED\s*=\s*new\s+Set\(\[(.*?)\]\)", sb, flags=re.DOTALL)
+    assert m_seo, "Could not parse SEO_BLOCKED from web_preview/airlock-sandbox.js"
+    js_seo_hosts = set(re.findall(r"'([^']+)'", m_seo.group(1)))
+    assert js_seo_hosts and js_seo_hosts <= set(SEO_BLOCKED_HOSTS), (
+        f"JS SEO_BLOCKED hosts missing from Python SEO_BLOCKED_HOSTS: {sorted(js_seo_hosts - set(SEO_BLOCKED_HOSTS))}"
+    )
 
     # 3. ROUTES.md style & copy rules: no text-transform: uppercase, no em dashes, no local host paths, date-only
     assert "text-transform" not in css.lower()
@@ -77,11 +105,12 @@ def test_web_preview_byte_budgets_routes_gates_and_sha256_manifest() -> None:
         ("airlock-sandbox.js", sb),
         ("loader.js", loader),
         ("og-answer-airlock.svg", og),
-        ("answer-airlock.astro.template", ASTRO_PATH.read_text(encoding="utf-8")),
+        ("answer-airlock.astro.template", astro_txt),
         ("ASTRO_HANDOFF.md", HANDOFF_PATH.read_text(encoding="utf-8")),
     ):
         assert "\u2014" not in txt, f"Em dash found in {fname}"
-        assert not re.search(r"(?:^|[^A-Za-z])[C-Z]:\\|\\\\[A-Za-z0-9_-]+\\|/Users/|/home/", txt), f"Host path in {fname}"
+        assert not re.search(r"(?:^|[^A-Za-z])[A-Za-z]:[/\\]|\\\\[A-Za-z0-9_-]+\\|/Users/|/home/", txt), f"Host path in {fname}"
+        assert not _SECRET_RE.search(txt), f"Secret pattern found in {fname}"
         assert not re.search(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", txt), f"Clock time found in {fname}"
 
     # 4. Verify SHA256SUMS.txt matches every bundled file byte-for-byte

@@ -113,6 +113,13 @@ CREATE TABLE IF NOT EXISTS relations (
     metadata_json TEXT NOT NULL DEFAULT '{}',
     PRIMARY KEY (source_id, target_id, relation_type, valid_at)
 );
+
+CREATE TABLE IF NOT EXISTS retrieval_telemetry (
+    record_id TEXT PRIMARY KEY,
+    retrieval_count INTEGER NOT NULL DEFAULT 0,
+    positive_nad_count INTEGER NOT NULL DEFAULT 0,
+    last_retrieved_at TEXT
+);
 """
 
 

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Literal, Optional, Sequence
+from typing import Any, Literal, Optional, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from answer_moe.contracts import ProvenanceAnchor
-from answer_moe.model_rack import LocalModelRack
+from answer_moe.airlock.math_verify import verify_candidate_math_assertions
+from answer_moe.contracts import ProvenanceAnchor, TabuGate
+from answer_moe.model_rack import TASK_MODEL_MAP, LocalModelRack
 
 # Unresolved referential/deictic openers that lack a concrete named subject (Claimify Stage 2)
 _AMBIGUOUS_LEAD_RE = re.compile(
@@ -55,6 +56,7 @@ class CandidateInput:
     memory_network: Literal["WORLD", "EXPERIENCE", "OBSERVATION", "OPINION"] = "WORLD"
     topic_key: Optional[str] = None
     caveats: tuple[str, ...] = ()
+    math_assertions: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -65,6 +67,9 @@ class AirlockVerdict:
     reason: str
     cleaned_statement: str
     raw_verifier_output: str = ""
+    verifier_name: str = ""
+    math_verified: bool = False
+    math_checks: tuple[dict[str, Any], ...] = ()
 
 
 def detect_referential_ambiguity(statement: str, quote: str) -> Optional[str]:
@@ -98,13 +103,17 @@ def verify_candidates_batch(
     *,
     rack: Optional[LocalModelRack] = None,
     use_llm_disambiguation: bool = False,
+    enable_math_check: bool = True,
+    entailment_model: Optional[str] = None,
 ) -> list[AirlockVerdict]:
-    """Run Claimify abstention + SEO/URI check + batched bespoke-minicheck:7b entailment in ONE GPU lease."""
+    """Run URI check + Claimify + Chamber 3a SymPy pre-gate + batched GPU entailment in ONE lease."""
     if not candidates:
         return []
 
     model_rack = rack or LocalModelRack()
+    tabu_gate = TabuGate()
     prelim: dict[str, AirlockVerdict] = {}
+    passed_math: dict[str, tuple[dict[str, Any], ...]] = {}
     to_check_gpu: list[tuple[CandidateInput, str]] = []
 
     for c in candidates:
@@ -122,6 +131,7 @@ def verify_candidates_batch(
                 entailment_verdict="QUARANTINED",
                 reason=f"Primary-source URI rejected: {exc}",
                 cleaned_statement=c.statement,
+                verifier_name="uri_firewall",
             )
             continue
 
@@ -132,6 +142,21 @@ def verify_candidates_batch(
                 entailment_verdict="QUARANTINED",
                 reason="Missing or too-short verbatim primary quote (<12 chars).",
                 cleaned_statement=c.statement,
+                verifier_name="uri_firewall",
+            )
+            continue
+
+        # 1b. Deterministic TabuGate immune screen (blocks forbidden anti-patterns at 0 GPU calls)
+        tabu_res = tabu_gate.check_text(f"{c.statement}\n{c.verbatim_quote}\n{c.scope}\n{c.falsifier}")
+        if not tabu_res.passed:
+            ids = ", ".join(v["tabu_id"] for v in tabu_res.violations)
+            prelim[c.item_id] = AirlockVerdict(
+                item_id=c.item_id,
+                decision="QUARANTINE",
+                entailment_verdict="QUARANTINED",
+                reason=f"TabuGate blocked candidate ({ids}): {tabu_res.violations[0]['guardrail']}",
+                cleaned_statement=c.statement,
+                verifier_name="tabu_gate",
             )
             continue
 
@@ -144,6 +169,7 @@ def verify_candidates_batch(
                 entailment_verdict="ABSTAINED",
                 reason=f"Claimify abstention: {amb_reason}",
                 cleaned_statement=c.statement,
+                verifier_name="claimify",
             )
             continue
 
@@ -157,9 +183,10 @@ def verify_candidates_batch(
                     "set is_ambiguous=true. Otherwise set is_ambiguous=false and output a standalone atomic_claim."
                 ),
                 schema_cls=ClaimifyAtom,
-                model="qwen2.5:3b",
+                model=TASK_MODEL_MAP["fast_json"],
                 num_ctx=2048,
                 max_tokens=192,
+                reasoning_off=True,
             )
             if atom.is_ambiguous or not atom.atomic_claim.strip():
                 prelim[c.item_id] = AirlockVerdict(
@@ -168,34 +195,93 @@ def verify_candidates_batch(
                     entailment_verdict="ABSTAINED",
                     reason=f"Claimify LLM abstention: {atom.ambiguity_reason or 'ambiguous claim'}",
                     cleaned_statement=cleaned,
+                    verifier_name="claimify",
                 )
                 continue
             cleaned = atom.atomic_claim.strip()
-
-        to_check_gpu.append((c, cleaned))
-
-    # 3. Single batched bespoke-minicheck:7b GPU lease for ALL remaining candidates!
-    if to_check_gpu:
-        pairs = [(c.verbatim_quote, stmt) for c, stmt in to_check_gpu]
-        entail_results = model_rack.verify_entailment_batch(pairs)
-        for (c, stmt), (entailed, raw_out) in zip(to_check_gpu, entail_results):
-            if entailed:
+            post_amb = detect_referential_ambiguity(cleaned, c.verbatim_quote)
+            if post_amb is not None:
                 prelim[c.item_id] = AirlockVerdict(
                     item_id=c.item_id,
-                    decision="ADMIT",
-                    entailment_verdict="ENTAILED",
-                    reason="Verified primary-source quote entails atomic claim via bespoke-minicheck:7b.",
-                    cleaned_statement=stmt,
-                    raw_verifier_output=raw_out,
+                    decision="ABSTAIN",
+                    entailment_verdict="ABSTAINED",
+                    reason=f"Claimify post-LLM abstention: {post_amb}",
+                    cleaned_statement=cleaned,
+                    verifier_name="claimify",
                 )
-            else:
+                continue
+            post_tabu = tabu_gate.check_text(cleaned)
+            if not post_tabu.passed:
+                ids = ", ".join(v["tabu_id"] for v in post_tabu.violations)
                 prelim[c.item_id] = AirlockVerdict(
                     item_id=c.item_id,
                     decision="QUARANTINE",
                     entailment_verdict="QUARANTINED",
-                    reason=f"Entailment rejected by bespoke-minicheck:7b (output={raw_out!r}); decorative or unsupported citation.",
-                    cleaned_statement=stmt,
-                    raw_verifier_output=raw_out,
+                    reason=f"TabuGate blocked LLM-rewritten claim ({ids}).",
+                    cleaned_statement=cleaned,
+                    verifier_name="tabu_gate",
+                )
+                continue
+
+        # 3a. Optional deterministic CPU symbolic/numeric falsification pre-gate (ssr_sympy_verifier).
+        # Short-circuits contradictions at 0 GPU calls; NEVER bypasses Chamber 3b entailment on pass.
+        if enable_math_check and c.math_assertions:
+            math_outcome = verify_candidate_math_assertions(c.math_assertions)
+            if math_outcome.status == "UNAVAILABLE":
+                prelim[c.item_id] = AirlockVerdict(
+                    item_id=c.item_id,
+                    decision="ABSTAIN",
+                    entailment_verdict="ABSTAINED",
+                    reason=f"Chamber 3a abstention: {math_outcome.reason}",
+                    cleaned_statement=cleaned,
+                    verifier_name="ssr_sympy_verifier",
+                )
+                continue
+            if math_outcome.status == "FAILED":
+                prelim[c.item_id] = AirlockVerdict(
+                    item_id=c.item_id,
+                    decision="QUARANTINE",
+                    entailment_verdict="QUARANTINED",
+                    reason=math_outcome.reason,
+                    cleaned_statement=cleaned,
+                    verifier_name="ssr_sympy_verifier",
+                    math_verified=False,
+                    math_checks=math_outcome.checks,
+                )
+                continue
+            if math_outcome.status == "PASSED":
+                passed_math[c.item_id] = math_outcome.checks
+
+        to_check_gpu.append((c, cleaned))
+
+    # 3b. Single batched GPU entailment lease for ALL remaining candidates (strict cardinality & dynamic attribution)!
+    if to_check_gpu:
+        active_model = entailment_model or TASK_MODEL_MAP["entailment"]
+        pairs = [(c.verbatim_quote, stmt) for c, stmt in to_check_gpu]
+        entail_results = (
+            model_rack.verify_entailment_batch(pairs, model=entailment_model)
+            if entailment_model is not None
+            else model_rack.verify_entailment_batch(pairs)
+        )
+        if len(entail_results) != len(to_check_gpu):
+            raise RuntimeError(f"Entailment cardinality mismatch: expected {len(to_check_gpu)}, got {len(entail_results)}")
+        for (c, stmt), (entailed, raw_out) in zip(to_check_gpu, entail_results):
+            mchecks = passed_math.get(c.item_id, ())
+            has_math = bool(mchecks)
+            vname = f"ssr_sympy_verifier+{active_model}" if has_math else active_model
+            if entailed:
+                prelim[c.item_id] = AirlockVerdict(
+                    item_id=c.item_id, decision="ADMIT", entailment_verdict="ENTAILED",
+                    reason=f"Verified primary-source quote entails atomic claim via {vname}.",
+                    cleaned_statement=stmt, raw_verifier_output=raw_out, verifier_name=vname,
+                    math_verified=has_math, math_checks=mchecks,
+                )
+            else:
+                prelim[c.item_id] = AirlockVerdict(
+                    item_id=c.item_id, decision="QUARANTINE", entailment_verdict="QUARANTINED",
+                    reason=f"Entailment rejected by {active_model} (output={raw_out!r}); decorative or unsupported citation.",
+                    cleaned_statement=stmt, raw_verifier_output=raw_out, verifier_name=active_model,
+                    math_verified=has_math, math_checks=mchecks,
                 )
 
     return [prelim[c.item_id] for c in candidates]

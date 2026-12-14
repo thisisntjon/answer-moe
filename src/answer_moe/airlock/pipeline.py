@@ -13,7 +13,7 @@ from answer_moe.airlock.inventory_db import BiTemporalInventoryWriter
 from answer_moe.airlock.wiki_compiler import DEFAULT_WIKI_DIR, compile_wiki
 from answer_moe.contracts import ProvenanceAnchor, ScoutFinding, VerifiedRecord
 from answer_moe.federation.inventory_store import DEFAULT_LIVING_DB
-from answer_moe.model_rack import LocalModelRack
+from answer_moe.model_rack import TASK_MODEL_MAP, LocalModelRack
 
 
 @dataclass
@@ -49,14 +49,18 @@ class SingleWriterAirlock:
         candidates: Sequence[CandidateInput],
         *,
         use_llm_disambiguation: bool = False,
+        enable_math_check: bool = True,
         rebuild_wiki: bool = True,
+        entailment_model: Optional[str] = None,
     ) -> AirlockBatchReport:
-        """Archive bytes -> Claimify + bespoke-minicheck:7b -> admit or quarantine -> compile wiki."""
+        """Archive bytes -> Claimify + Chamber 3a SymPy + GPU entailment -> admit/quarantine -> wiki."""
         report = AirlockBatchReport()
         verdicts = verify_candidates_batch(
             candidates,
             rack=self.rack,
             use_llm_disambiguation=use_llm_disambiguation,
+            enable_math_check=enable_math_check,
+            entailment_model=entailment_model,
         )
         report.verdicts = verdicts
 
@@ -71,6 +75,8 @@ class SingleWriterAirlock:
                         "verbatim_quote": cand.verbatim_quote,
                         "source_uri": cand.source_uri,
                         "raw_verifier_output": verdict.raw_verifier_output,
+                        "verifier_name": verdict.verifier_name,
+                        "math_checks": list(verdict.math_checks),
                     },
                     quarantine_dir=self.quarantine_dir,
                 )
@@ -105,7 +111,7 @@ class SingleWriterAirlock:
                 falsifier=cand.falsifier[:300],
                 caveats=list(cand.caveats),
                 entailment_verdict="ENTAILED",
-                entailment_verifier="bespoke-minicheck:7b",
+                entailment_verifier=verdict.verifier_name or TASK_MODEL_MAP["entailment"],
                 provenance=anchor,
                 valid_at=date.fromisoformat(cand.valid_at[:10]),
                 ttl_days=cand.ttl_days,

@@ -13,3 +13,6 @@ data/quarantine/
 data/wiki/
 data/eval_logs/
 data/sleep_reports/
+workflow/
+RELEASE_PACKET.md
+EVIDENCE-COMPOSITION-MANIFEST.json

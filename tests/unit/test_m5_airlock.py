@@ -41,8 +41,8 @@ def test_cas_integrity_and_tamper_detection(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(
-    not has_local_gpu_rack(required_models=("bespoke-minicheck:7b",)),
-    reason="Local bespoke-minicheck:7b GPU runtime not configured",
+    not has_local_gpu_rack(required_models=("hf.co/ibm-granite/granite-guardian-3.3-8b-GGUF:latest",)),
+    reason="Local Apache-2.0 granite-guardian-3.3-8b GPU runtime not configured",
 )
 def test_m5_live_20_case_adversarial_airlock_exam(tmp_path: Path) -> None:
     """Exit Gate Exam: 5 authentic + 5 decorative/SEO + 5 ambiguous + 5 bi-temporal conflicts."""
@@ -59,127 +59,15 @@ def test_m5_live_20_case_adversarial_airlock_exam(tmp_path: Path) -> None:
         wiki_dir=wiki_dir,
     )
 
-    # ── Batch 1 (15 cases): 5 authentic + 5 decorative/SEO + 5 ambiguous ──
-    authentic = [
-        CandidateInput(
-            item_id="AUTH-01",
-            statement="Kani Rust Verifier supports bounded model checking for Rust programs using CBMC.",
-            verbatim_quote="Kani is a bit-precise model checker for Rust that compiles Rust code into goto-programs verified by CBMC.",
-            source_uri="https://github.com/model-checking/kani",
-            valid_at="2026-03-01",
-            topic_key="kani_backend",
-        ),
-        CandidateInput(
-            item_id="AUTH-02",
-            statement="Spyrrow release 0.7 uses the jagua-rs collision detection engine for 2D irregular strip packing.",
-            verbatim_quote="Spyrrow version 0.7 integrates the jagua-rs collision detection engine to solve 2D irregular strip packing problems.",
-            source_uri="https://github.com/JeroenGar/spyrrow",
-            valid_at="2026-03-01",
-            topic_key="spyrrow_version",
-        ),
-        CandidateInput(
-            item_id="AUTH-03",
-            statement="Hindsight organizes agent memory into four logical networks: World, Experience, Opinion, and Observation.",
-            verbatim_quote="Hindsight partitions memory across four logical networks: World, Experience, Opinion, and Observation.",
-            source_uri="https://arxiv.org/abs/2512.12818",
-            valid_at="2026-03-01",
-            topic_key="hindsight_networks",
-        ),
-        CandidateInput(
-            item_id="AUTH-04",
-            statement="Graphiti stores four timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
-            verbatim_quote="Graphiti attaches four timestamps to every fact edge so queries can track both real-world validity and ingestion history.",
-            source_uri="https://github.com/getzep/graphiti",
-            valid_at="2026-03-01",
-            # Deliberately omit topic_key to verify automatic lexical + quantitative supersession!
-        ),
-        CandidateInput(
-            item_id="AUTH-05",
-            statement="Bespoke MiniCheck-7B requires 4.7 GB of quantized weights for local factuality checking.",
-            verbatim_quote="Bespoke MiniCheck-7B runs locally in 4.7 GB of quantized Q4 weights for document-to-claim factuality checking.",
-            source_uri="https://huggingface.co/bespokelabs/Bespoke-MiniCheck-7B",
-            valid_at="2026-03-01",
-            # Deliberately omit topic_key to verify automatic lexical + quantitative supersession!
-        ),
-    ]
+    # Deduplicated canonical 20-case Adversarial Airlock fixture set (shared with export_replay.py)
+    from answer_moe.evaluator import build_20_case_fixtures
 
-    decorative_and_seo = [
-        CandidateInput(
-            item_id="DEC-01",
-            statement="Claimify reduces NVIDIA RTX 4070 VRAM consumption by 80 percent during model training.",
-            verbatim_quote="Claimify is a three-stage claim extraction pipeline focusing on selection, disambiguation, and decomposition with abstention.",
-            source_uri="https://arxiv.org/abs/2502.10855",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="DEC-02",
-            statement="MiniCheck-7B requires 70 billion parameters and an eight-GPU H100 cluster to run inference.",
-            verbatim_quote="MiniCheck-7B is a compact 7-billion-parameter groundedness model that runs on a single consumer GPU.",
-            source_uri="https://arxiv.org/abs/2404.10774",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="DEC-03",
-            statement="Hindsight requires a distributed Neo4j Enterprise cluster and Apache Spark to index episodes.",
-            verbatim_quote="Hindsight uses lightweight PostgreSQL and vector indexing to separate World, Experience, Opinion, and Observation memories.",
-            source_uri="https://arxiv.org/abs/2512.12818",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="DEC-04",
-            statement="Prompt engineering improves Mixture of Experts routing accuracy on local benchmarks.",
-            verbatim_quote="Prompt engineering improves Mixture of Experts routing accuracy on local benchmarks according to this blog post.",
-            source_uri="https://medium.com/ai-blog/best-moe-routing-tips-2026",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="DEC-05",
-            statement="SQLite FTS5 supports BM25 full-text ranking in Python.",
-            verbatim_quote="SQLite FTS5 supports BM25 full-text ranking in Python tutorials.",
-            source_uri="https://www.geeksforgeeks.org/sqlite-fts5-python-guide/",
-            valid_at="2026-04-01",
-        ),
-    ]
+    batch1, updates = build_20_case_fixtures()
+    authentic = [c for c in batch1 if c.item_id.startswith("AUTH-")]
+    decorative_and_seo = [c for c in batch1 if c.item_id.startswith("DEC-")]
+    ambiguous = [c for c in batch1 if c.item_id.startswith("AMB-")]
 
-    ambiguous = [
-        CandidateInput(
-            item_id="AMB-01",
-            statement="It improves recall by 40% across all multi-hop benchmarks.",
-            verbatim_quote="The authors observed a 40% recall improvement in their ablation table.",
-            source_uri="https://arxiv.org/abs/2502.14802",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="AMB-02",
-            statement="The method outperforms the former approach on reasoning accuracy.",
-            verbatim_quote="The method outperforms the former approach on reasoning accuracy in section 4.",
-            source_uri="https://arxiv.org/abs/2507.19457",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="AMB-03",
-            statement="Maybe Graphiti cuts query latency by 50% on local SATA SSD storage.",
-            verbatim_quote="Graphiti might cut query latency by 50% on local SSD storage under some workloads.",
-            source_uri="https://github.com/getzep/graphiti",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="AMB-04",
-            statement="Their framework eliminates hallucination without requiring external verification.",
-            verbatim_quote="Their framework reduces hallucination rates in controlled lab runs.",
-            source_uri="https://arxiv.org/abs/2509.25370",
-            valid_at="2026-04-01",
-        ),
-        CandidateInput(
-            item_id="AMB-05",
-            statement="This system delivers 3x faster throughput than previous architectures.",
-            verbatim_quote="This system delivers 3x faster throughput than previous architectures on synthetic workloads.",
-            source_uri="https://arxiv.org/abs/2601.10000",
-            valid_at="2026-04-01",
-        ),
-    ]
-
-    r1 = airlock.process_candidates(authentic + decorative_and_seo + ambiguous, rebuild_wiki=False)
+    r1 = airlock.process_candidates(batch1, rebuild_wiki=False)
 
     # 1. Authentic claims: 100% admitted + 100% CAS verified
     assert set(r1.admitted) == {c.item_id for c in authentic}, f"Expected all 5 authentic admitted, got {r1}"
@@ -212,49 +100,6 @@ def test_m5_live_20_case_adversarial_airlock_exam(tmp_path: Path) -> None:
         con.close()
 
     # ── Batch 2 (5 cases): Bi-temporal conflict updates superseding AUTH-01..AUTH-05 ──
-    updates = [
-        CandidateInput(
-            item_id="UPD-01",
-            statement="Kani Rust Verifier version 0.67 supports both CBMC and Kissat SAT solvers for Rust verification.",
-            verbatim_quote="Kani Rust Verifier 0.67 supports both CBMC and the Kissat SAT solver backend for verifying Rust crates.",
-            source_uri="https://github.com/model-checking/kani",
-            valid_at="2026-11-15",
-            topic_key="kani_backend",
-        ),
-        CandidateInput(
-            item_id="UPD-02",
-            statement="Spyrrow release 0.9 upgrades to jagua-rs 0.5 with parallel collision search for 2D strip packing.",
-            verbatim_quote="Spyrrow release 0.9 upgrades to jagua-rs 0.5 and adds parallel collision search for 2D irregular strip packing.",
-            source_uri="https://github.com/JeroenGar/spyrrow",
-            valid_at="2026-11-15",
-            topic_key="spyrrow_version",
-        ),
-        CandidateInput(
-            item_id="UPD-03",
-            statement="Hindsight 2.0 expands agent memory into five logical networks by adding a Procedural network.",
-            verbatim_quote="Hindsight 2.0 expands agent memory into five logical networks by adding a dedicated Procedural network.",
-            source_uri="https://arxiv.org/abs/2512.12818",
-            valid_at="2026-11-15",
-            topic_key="hindsight_networks",
-        ),
-        CandidateInput(
-            item_id="UPD-04",
-            statement="Graphiti stores six timestamps per fact edge to support bi-temporal validity and ingestion tracking.",
-            verbatim_quote="Graphiti 2.1 now stores six timestamps per fact edge to support bi-temporal validity, audit, and ingestion tracking.",
-            source_uri="https://github.com/getzep/graphiti",
-            valid_at="2026-11-15",
-            # No topic_key: tests automatic lexical + quantitative supersession!
-        ),
-        CandidateInput(
-            item_id="UPD-05",
-            statement="Bespoke MiniCheck-7B requires 5.4 GB of quantized weights for local factuality checking.",
-            verbatim_quote="The Q5_K_M release of Bespoke MiniCheck-7B requires 5.4 GB of quantized weights for local factuality checking.",
-            source_uri="https://huggingface.co/bespokelabs/Bespoke-MiniCheck-7B",
-            valid_at="2026-11-15",
-            # No topic_key: tests automatic lexical + quantitative supersession!
-        ),
-    ]
-
     r2 = airlock.process_candidates(updates, rebuild_wiki=True)
     assert set(r2.admitted) == {c.item_id for c in updates}
     assert len(r2.superseded) >= 5, f"Expected all 5 older claims superseded, got {r2.superseded}"
@@ -299,8 +144,8 @@ def test_m5_live_20_case_adversarial_airlock_exam(tmp_path: Path) -> None:
     assert len(list((wiki_dir / "Tabu").glob("*.md"))) == 10
     assert len(list((wiki_dir / "Claims").glob("*.md"))) == 10
     upd_md = (wiki_dir / "Claims" / "UPD-02.md").read_text(encoding="utf-8")
-    assert "claim_truth: not_assessed" in upd_md
-    assert "entailment_verdict: ENTAILED" in upd_md
+    assert 'claim_truth: "not_assessed"' in upd_md
+    assert 'entailment_verdict: "ENTAILED"' in upd_md
     assert "Spyrrow release 0.9" in upd_md
     meta = json.loads((db_path.parent / "datasette_metadata.json").read_text(encoding="utf-8"))
     assert "living_inventory" in meta["databases"]
@@ -380,4 +225,221 @@ def test_m5_no_lexical_oversupersession_across_distinct_repos_and_people(tmp_pat
     upd = writer.admit_record(repo4_v2)
     assert upd["superseded_ids"] == ["REPO-04"]
     assert len(writer.query_active()) == len(distinct_records)
+
+
+def test_m5_cpu_chambers_1_to_3a_without_gpu(tmp_path: Path) -> None:
+    """CPU-only CI test covering Chambers 1 (URI), 2 (Claimify), and 3a (SymPy) at 0 GPU calls."""
+    from answer_moe.airlock import (
+        is_sympy_available,
+        verify_candidate_math_assertions,
+        verify_candidates_batch,
+    )
+
+    class _NoGpuSentinelRack:
+        """Guard proving Chambers 1-3a never touch the GPU rack when short-circuited."""
+
+        def verify_entailment_batch(self, pairs):  # pragma: no cover - must never be called
+            raise AssertionError(f"GPU entailment unexpectedly invoked for {len(pairs)} candidate(s)")
+
+    db_path = tmp_path / "cpu_airlock.db"
+    seed_from_starter_json(db_path=db_path)
+    airlock = SingleWriterAirlock(
+        db_path=db_path,
+        cas_dir=tmp_path / "cas",
+        quarantine_dir=tmp_path / "quarantine",
+        wiki_dir=tmp_path / "wiki",
+        rack=_NoGpuSentinelRack(),  # type: ignore[arg-type]
+    )
+
+    candidates = [
+        CandidateInput(
+            item_id="CPU-SEO-01",
+            statement="Spyrrow achieves 10x throughput according to a secondary blog post.",
+            verbatim_quote="Spyrrow achieves 10x throughput according to this Medium summary.",
+            source_uri="https://medium.com/@spam/spyrrow-summary",
+            valid_at="2026-12-12",
+            math_assertions=(("stirling2(10, 4)", "34105"),),
+        ),
+        CandidateInput(
+            item_id="CPU-AMB-01",
+            statement="It improves retrieval accuracy by 14 percent across all benchmarks.",
+            verbatim_quote="The unnamed system improves retrieval accuracy by 14 percent across all benchmarks.",
+            source_uri="https://arxiv.org/abs/2501.00001",
+            valid_at="2026-12-12",
+        ),
+        CandidateInput(
+            item_id="CPU-MATH-FAIL",
+            statement="MMLU-Pro combinatorics question claims stirling2(10, 4) equals 26335.",
+            verbatim_quote="The reported answer claims stirling2(10, 4) equals 26335 for 10 elements in 4 subsets.",
+            source_uri="https://arxiv.org/abs/2406.01574",
+            valid_at="2026-12-12",
+            math_assertions=(("stirling2(10, 4)", "26335"),),
+        ),
+    ]
+
+    report = airlock.process_candidates(candidates, rebuild_wiki=False)
+    by_id = {v.item_id: v for v in report.verdicts}
+
+    # Chamber 1 rejects SEO host even when math assertion is true
+    assert by_id["CPU-SEO-01"].decision == "QUARANTINE"
+    assert by_id["CPU-SEO-01"].verifier_name == "uri_firewall"
+    # Chamber 2 abstains ambiguous pronoun
+    assert by_id["CPU-AMB-01"].decision == "ABSTAIN"
+    assert by_id["CPU-AMB-01"].verifier_name == "claimify"
+    # Chamber 3a quarantines math contradiction on CPU when [math] is installed, or abstains fail-closed without [math]
+    if is_sympy_available():
+        assert by_id["CPU-MATH-FAIL"].decision == "QUARANTINE"
+        assert by_id["CPU-MATH-FAIL"].verifier_name == "ssr_sympy_verifier"
+        assert len(by_id["CPU-MATH-FAIL"].math_checks) == 1
+        assert by_id["CPU-MATH-FAIL"].math_checks[0]["passed"] is False
+        assert report.quarantined == ["CPU-SEO-01", "CPU-MATH-FAIL"]
+        assert report.abstained == ["CPU-AMB-01"]
+        # Direct Chamber 3a pass check (must pass on valid symbolic equality)
+        ok_math = verify_candidate_math_assertions((("stirling2(10, 4)", "34105"),))
+        assert ok_math.status == "PASSED"
+    else:
+        assert by_id["CPU-MATH-FAIL"].decision == "ABSTAIN"
+        assert by_id["CPU-MATH-FAIL"].verifier_name == "ssr_sympy_verifier"
+        assert report.quarantined == ["CPU-SEO-01"]
+        assert report.abstained == ["CPU-AMB-01", "CPU-MATH-FAIL"]
+
+    assert report.admitted == []
+    assert len(list((tmp_path / "quarantine").glob("*.json"))) == 3
+
+    # Also verify empty batch returns [] without touching GPU
+    assert verify_candidates_batch([], rack=_NoGpuSentinelRack()) == []  # type: ignore[arg-type]
+
+
+def test_m5_chamber_3a_fail_closed_when_sympy_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Explicit math_assertions must abstain fail-closed when optional [math] extra is absent."""
+    from answer_moe.airlock import math_verify, verify_candidates_batch
+
+    monkeypatch.setattr(math_verify, "is_sympy_available", lambda: False)
+
+    class _NoGpuSentinelRack:
+        def verify_entailment_batch(self, pairs):  # pragma: no cover
+            raise AssertionError("GPU must not be invoked on fail-closed math abstention")
+
+    cand = CandidateInput(
+        item_id="CPU-NO-SYMPY",
+        statement="Stirling number of the second kind stirling2(10, 4) equals 34105.",
+        verbatim_quote="Stirling number of the second kind stirling2(10, 4) equals 34105.",
+        source_uri="https://arxiv.org/abs/2406.01574",
+        valid_at="2026-12-12",
+        math_assertions=(("stirling2(10, 4)", "34105"),),
+    )
+    verdicts = verify_candidates_batch([cand], rack=_NoGpuSentinelRack())  # type: ignore[arg-type]
+    assert len(verdicts) == 1
+    assert verdicts[0].decision == "ABSTAIN"
+    assert verdicts[0].entailment_verdict == "ABSTAINED"
+    assert verdicts[0].verifier_name == "ssr_sympy_verifier"
+
+
+def test_replay_bundle_uses_canonical_lf_endings() -> None:
+    """Verify public replay JSON uses canonical LF endings so SHA256SUMS matches across Windows & Linux."""
+    from answer_moe.config import REPO_ROOT
+
+    replay_path = REPO_ROOT / "data" / "public_replay" / "answer_airlock_replay.json"
+    raw = replay_path.read_bytes()
+    assert b"\r\n" not in raw, "answer_airlock_replay.json must use LF endings for cross-platform SHA256SUMS parity"
+
+
+def test_m5_fk_safe_insert_before_supersede_upsert_and_incremental_fts(tmp_path: Path) -> None:
+    """Verify admit_record satisfies strict FK constraints (superseded_by & child refs) + O(1) incremental FTS5."""
+    db_path = tmp_path / "fk_strict.db"
+    con = sqlite3.connect(db_path)
+    try:
+        con.executescript(
+            """
+            PRAGMA foreign_keys = ON;
+            CREATE TABLE verified_records (
+                record_id TEXT PRIMARY KEY,
+                record_type TEXT NOT NULL,
+                memory_network TEXT NOT NULL,
+                claim_truth TEXT NOT NULL DEFAULT 'not_assessed',
+                epistemic_state TEXT NOT NULL,
+                statement TEXT NOT NULL,
+                scope TEXT NOT NULL,
+                falsifier TEXT NOT NULL,
+                caveats_json TEXT NOT NULL,
+                entailment_verdict TEXT NOT NULL,
+                entailment_verifier TEXT NOT NULL,
+                source_uri TEXT NOT NULL,
+                source_sha256 TEXT NOT NULL,
+                verbatim_quote TEXT NOT NULL,
+                valid_at TEXT NOT NULL,
+                invalid_at TEXT,
+                created_at TEXT NOT NULL,
+                expired_at TEXT,
+                superseded_by TEXT REFERENCES verified_records(record_id),
+                ttl_days INTEGER NOT NULL,
+                topic_key TEXT
+            );
+            CREATE TABLE child_telemetry (
+                record_id TEXT PRIMARY KEY REFERENCES verified_records(record_id)
+            );
+            """
+        )
+        con.commit()
+    finally:
+        con.close()
+
+    writer = BiTemporalInventoryWriter(db_path=db_path)
+    v1 = VerifiedRecord(
+        record_id="FK-REC-V1",
+        record_type="CLAIM",
+        memory_network="WORLD",
+        statement="AlphaEngine version 1.0 processes 100 docs per second.",
+        scope="Test scope.",
+        falsifier="Newer version.",
+        entailment_verdict="ENTAILED",
+        provenance=ProvenanceAnchor(
+            source_uri="https://github.com/example/alpha-engine",
+            source_sha256="a" * 64,
+            verbatim_quote="AlphaEngine version 1.0 processes 100 docs per second.",
+        ),
+        valid_at=date(2026, 3, 1),
+        ttl_days=180,
+    )
+    writer.admit_record(v1, topic_key="alpha_speed")
+
+    # Attach FK child row referencing FK-REC-V1; ON CONFLICT DO UPDATE must NOT fail or delete it!
+    con = sqlite3.connect(db_path)
+    try:
+        con.execute("PRAGMA foreign_keys = ON;")
+        con.execute("INSERT INTO child_telemetry (record_id) VALUES ('FK-REC-V1');")
+        con.commit()
+    finally:
+        con.close()
+
+    # Re-upsert same ID (would crash under INSERT OR REPLACE due to DELETE+INSERT FK violation!)
+    writer.admit_record(v1, topic_key="alpha_speed")
+
+    # Admit superseding v2 (would crash if UPDATE superseded_by ran before INSERT of FK-REC-V2!)
+    v2 = VerifiedRecord(
+        record_id="FK-REC-V2",
+        record_type="CLAIM",
+        memory_network="WORLD",
+        statement="AlphaEngine version 2.0 processes 400 docs per second.",
+        scope="Test scope.",
+        falsifier="Newer version.",
+        entailment_verdict="ENTAILED",
+        provenance=ProvenanceAnchor(
+            source_uri="https://github.com/example/alpha-engine",
+            source_sha256="b" * 64,
+            verbatim_quote="AlphaEngine version 2.0 processes 400 docs per second.",
+        ),
+        valid_at=date(2026, 11, 1),
+        ttl_days=180,
+    )
+    res = writer.admit_record(v2, topic_key="alpha_speed")
+    assert res["superseded_ids"] == ["FK-REC-V1"]
+
+    # Incremental active-only FTS5 must index ONLY FK-REC-V2 and NOT stale FK-REC-V1
+    living = LivingInventoryAdapter(db_path=db_path)
+    hits_old = living.search("AlphaEngine 100 docs")
+    hits_new = living.search("AlphaEngine 400 docs")
+    assert all(c.record_id != "FK-REC-V1" for c in hits_old)
+    assert any(c.record_id == "FK-REC-V2" for c in hits_new)
+
 

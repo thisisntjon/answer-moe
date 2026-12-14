@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ["v*"]
   pull_request:
 
@@ -10,7 +10,26 @@ permissions:
   contents: read
 
 jobs:
-  test-cpu:
+  test-cpu-base:
+    name: CPU Base Install (no [math] extra)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install base package without optional [math] extra
+        run: python -m pip install -e ".[dev]"
+      - name: Run CPU test suite verifying optional [math] degradation
+        run: pytest -v
+      - name: Verify answer-moe CLI
+        run: answer-moe --help
+
+  test-cpu-math:
+    name: CPU Full Install ([dev,math] + hygiene)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +43,23 @@ jobs:
         run: python -m pip install -e ".[dev,math]"
       - name: Run CPU-only test suite on synthetic public fixtures
         run: pytest -v
-      - name: Verify CLIs
+      - name: Verify CLIs (positive and negative exit codes)
         run: |
           answer-moe --help
           ssr-sympy-verifier "stirling2(10, 4)" "34105"
+          if ssr-sympy-verifier "stirling2(10, 4)" "26335"; then
+            echo "ERROR: expected exit code 1 on false math assertion"
+            exit 1
+          fi
+          if ssr-sympy-verifier "exp(1000)" "exp(2000)"; then
+            echo "ERROR: expected exit code 1 on non-finite overflow"
+            exit 1
+          fi
+      - name: Verify zero tracked runtime DB/WAL/wiki blobs
+        run: |
+          tracked=$(git ls-files data/living_inventory.db* data/wiki/ || true)
+          if [ -n "$tracked" ]; then
+            echo "ERROR: runtime artifacts must not be tracked in git:"
+            echo "$tracked"
+            exit 1
+          fi

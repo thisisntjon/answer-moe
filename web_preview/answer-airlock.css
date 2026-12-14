@@ -164,13 +164,13 @@
 .aa-viewport { fill: var(--aa-bg); stroke: var(--aa-border); stroke-width: 1; }
 .aa-pill-svg { fill: var(--aa-surface); stroke: var(--aa-border); stroke-width: 1; }
 
-.aa-pipe { fill: none; stroke-width: 1.5; stroke-dasharray: 4 4; animation: aa-flow 1.4s linear infinite; }
+.aa-pipe { fill: none; stroke-width: 1.5; stroke-dasharray: 4 4; animation: aa-flow 0.8s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
 .aa-pipe-local { stroke: var(--aa-accent); opacity: 0.85; }
-.aa-pipe-scout { stroke: var(--aa-muted); opacity: 0.7; animation-duration: 2.2s; }
+.aa-pipe-scout { stroke: var(--aa-muted); opacity: 0.7; animation-duration: 1.1s; }
 .aa-valve-body { fill: var(--aa-surface); stroke: var(--aa-rule); stroke-width: 1.6; }
 .aa-valve-piston { fill: var(--aa-accent); }
-.aa-piston-top { animation: aa-piston-t 1.6s ease-in-out infinite; }
-.aa-piston-bot { animation: aa-piston-b 1.6s ease-in-out infinite; }
+.aa-piston-top { animation: aa-piston-t 0.64s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
+.aa-piston-bot { animation: aa-piston-b 0.64s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
 
 .aa-vram-track { fill: var(--aa-subtle); stroke: var(--aa-border); stroke-width: 1; }
 .aa-vram-fill { fill: var(--aa-accent); transition: width 320ms cubic-bezier(0.2, 0, 0, 1); }
@@ -178,19 +178,19 @@
 .aa-vram-ceil { stroke: var(--aa-danger); stroke-width: 2; }
 
 .aa-laser-open { stroke: var(--aa-border); stroke-width: 1.8; stroke-dasharray: 3 3; }
-.aa-laser-shut { stroke: var(--aa-danger); stroke-width: 3; animation: aa-pulse 0.8s ease-in-out infinite; }
+.aa-laser-shut { stroke: var(--aa-danger); stroke-width: 3; animation: aa-pulse 0.64s ease-in-out 1 forwards; }
 .aa-prism { stroke-width: 1.6; fill: var(--aa-surface); }
 .aa-prism-ok { stroke: var(--aa-accent); fill: var(--aa-accent-bg); }
 .aa-prism-warn { stroke: var(--aa-warn); fill: var(--aa-warn-bg); }
 .aa-prism-idle, .aa-prism-fail { stroke: var(--aa-border); }
 .aa-beam-ok { stroke: var(--aa-accent); stroke-width: 2.4; }
 .aa-beam-warn { stroke: var(--aa-warn); stroke-width: 2.2; }
-.aa-beam-scatter { stroke: var(--aa-warn); stroke-width: 1.8; stroke-dasharray: 4 3; animation: aa-flow 0.9s linear infinite; }
+.aa-beam-scatter { stroke: var(--aa-warn); stroke-width: 1.8; stroke-dasharray: 4 3; animation: aa-flow 0.64s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
 .aa-beam-idle { stroke: var(--aa-border); stroke-width: 1.5; stroke-dasharray: 3 3; }
 
 .aa-wave { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.aa-wave-ok { stroke: var(--aa-accent); stroke-dasharray: 8 3; animation: aa-flow 1.1s linear infinite; }
-.aa-wave-fail { stroke: var(--aa-danger); animation: aa-pulse 0.65s ease-in-out infinite; }
+.aa-wave-ok { stroke: var(--aa-accent); stroke-dasharray: 8 3; animation: aa-flow 0.72s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
+.aa-wave-fail { stroke: var(--aa-danger); animation: aa-pulse 0.64s ease-in-out 1 forwards; }
 .aa-wave-idle { stroke: var(--aa-border); stroke-width: 1.4; }
 
 .aa-press-rod { stroke: var(--aa-rule); stroke-width: 3; }
@@ -199,14 +199,14 @@
 .aa-mini-seal { fill: none; stroke: var(--aa-accent); stroke-width: 2; stroke-dasharray: 5 3; transform-box: fill-box; transform-origin: center; }
 .aa-seal-outer { fill: none; stroke: var(--aa-accent); stroke-width: 2; stroke-dasharray: 10 5; transform-box: fill-box; transform-origin: center; }
 .aa-seal-bad { stroke: var(--aa-danger); }
-.aa-seal-spin { animation: aa-spin 18s linear infinite; }
+.aa-seal-spin { animation: aa-spin 0.8s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
 .aa-seal-spoke { stroke: var(--aa-muted); stroke-width: 1.8; stroke-linecap: round; }
 .aa-seal-spoke-hi { stroke: var(--aa-accent); stroke-width: 2.4; stroke-linecap: round; }
 .aa-seal-crack { stroke: var(--aa-danger); stroke-width: 2.8; fill: none; stroke-linecap: round; }
 
 .aa-rail { stroke: var(--aa-border); stroke-width: 2.2; stroke-dasharray: 4 4; }
 .aa-chute { fill: none; stroke: var(--aa-border); stroke-width: 1.6; stroke-dasharray: 3 3; }
-.aa-active-route { fill: none; stroke-width: 3; stroke-dasharray: 8 5; animation: aa-flow 0.95s linear infinite; }
+.aa-active-route { fill: none; stroke-width: 3; stroke-dasharray: 8 5; animation: aa-flow 0.72s cubic-bezier(0.2, 0, 0, 1) 1 forwards; }
 .aa-route-ok { stroke: var(--aa-accent); }
 .aa-route-warn { stroke: var(--aa-warn); }
 .aa-route-fail { stroke: var(--aa-danger); }
@@ -233,8 +233,8 @@
 .aa-draw-strike { stroke-dasharray: 520; animation: aa-draw 0.65s ease-out forwards; }
 .aa-scrub { stroke: var(--aa-accent); stroke-width: 2.4; }
 .aa-scrub-fail { stroke: var(--aa-danger); stroke-width: 2.4; }
-.aa-scan-ring { fill: none; stroke: var(--aa-accent); stroke-width: 2; animation: aa-pulse 1.5s ease-in-out infinite; }
-.aa-scan-ring-fail { fill: none; stroke: var(--aa-danger); stroke-width: 2; animation: aa-pulse 0.8s ease-in-out infinite; }
+.aa-scan-ring { fill: none; stroke: var(--aa-accent); stroke-width: 2; animation: aa-pulse 0.72s ease-in-out 1 forwards; }
+.aa-scan-ring-fail { fill: none; stroke: var(--aa-danger); stroke-width: 2; animation: aa-pulse 0.64s ease-in-out 1 forwards; }
 
 .aa-slope-line { stroke: var(--aa-accent); stroke-width: 2; opacity: 0.78; stroke-dasharray: 300; }
 .aa-slope-mean { stroke: var(--aa-rule); stroke-width: 3.2; stroke-dasharray: 300; }

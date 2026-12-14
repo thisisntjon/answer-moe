@@ -353,6 +353,13 @@ def export_static_replay_bundle(
                 }
             )
 
+    dec_seo = [
+        c for c in airlock_cases
+        if c["category"] in ("decorative_citation", "contradicted_citation", "seo_aggregator_blocked")
+    ]
+    amb_cases = [c for c in airlock_cases if c["category"] == "ambiguous_or_speculative"]
+    upd_cases = [c for c in airlock_cases if c["category"] == "bitemporal_supersession"]
+    admitted_cases = [c for c in airlock_cases if c["decision"] == "ADMIT"]
     bundle: dict[str, Any] = {
         "schema_version": "answer-airlock-replay-v1.0",
         "project": "answer-finder-moe",
@@ -360,13 +367,13 @@ def export_static_replay_bundle(
         "epistemic_charter": "claim_truth='not_assessed' on all ingested external records; SHA-256 proves byte custody, not scientific truth.",
         "airlock_summary": {
             "total_cases": len(airlock_cases),
-            "admitted_count": sum(1 for c in airlock_cases if c["decision"] == "ADMIT"),
+            "admitted_count": len(admitted_cases),
             "abstained_count": sum(1 for c in airlock_cases if c["decision"] == "ABSTAIN"),
             "quarantined_count": sum(1 for c in airlock_cases if c["decision"] == "QUARANTINE"),
-            "decorative_or_seo_admission_rate": 0.0,
-            "ambiguous_abstention_rate": 1.0,
-            "bitemporal_supersession_rate": 1.0,
-            "cas_byte_reopen_verified_rate": 1.0,
+            "decorative_or_seo_admission_rate": round(sum(1 for c in dec_seo if c["decision"] == "ADMIT") / max(1, len(dec_seo)), 4),
+            "ambiguous_abstention_rate": round(sum(1 for c in amb_cases if c["decision"] == "ABSTAIN") / max(1, len(amb_cases)), 4),
+            "bitemporal_supersession_rate": round(sum(1 for c in upd_cases if c["superseded_record_ids"]) / max(1, len(upd_cases)), 4),
+            "cas_byte_reopen_verified_rate": round(sum(1 for c in admitted_cases if c["cas_verified"]) / max(1, len(admitted_cases)), 4),
             "oversupersession_bug_fix": {
                 "before_fix_false_supersessions": "9/19 live mission records",
                 "after_fix_false_supersessions": "0/19 live mission records (19/19 active)",
@@ -404,5 +411,5 @@ def export_static_replay_bundle(
         raw_bytes = serialized.encode("utf-8")
     if len(raw_bytes) > MAX_REPLAY_BYTES:
         raise ValueError(f"Replay bundle {len(raw_bytes)} bytes exceeds strict {MAX_REPLAY_BYTES}-byte limit")
-    out_path.write_text(serialized, encoding="utf-8")
+    out_path.write_text(serialized, encoding="utf-8", newline="\n")
     return {"path": str(out_path), "bytes": len(raw_bytes), "cases": len(airlock_cases)}

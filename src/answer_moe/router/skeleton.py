@@ -83,12 +83,23 @@ class WalkingSkeletonEngine:
 
         # 3. Optional Stage 1: Read-parallel external scout seam (stubbed in Sprint 1, live in Sprint 2)
         external_findings: list[ScoutFinding] = []
+        tabu_dropped: list[str] = []
         if not plan.local_sufficient and plan.experts_to_run:
-            external_findings = self.scout_runner(spec, plan, local_cards)
+            for finding in self.scout_runner(spec, plan, local_cards):
+                f_tabu = self._tabu_gate.check_text(f"{finding.statement}\n{finding.provenance.verbatim_quote}")
+                if not f_tabu.passed:
+                    ids = ", ".join(v["tabu_id"] for v in f_tabu.violations)
+                    tabu_dropped.append(f"Quarantined external finding '{finding.title[:48]}' via TabuGate ({ids}).")
+                else:
+                    external_findings.append(finding)
         self.last_external_findings = list(external_findings)
 
         # 4. Assemble structured, token-bounded AnswerPacket (<= spec.max_tokens)
-        tabu_warnings = self._tabu_gate.relevant_warnings(spec.question, limit=4)
+        q_tabu = self._tabu_gate.check_text(spec.question)
+        tabu_warnings = [f"[{v['tabu_id']}] {v['name']}: {v['guardrail']}" for v in q_tabu.violations]
+        for w in self._tabu_gate.relevant_warnings(spec.question, limit=4):
+            if w not in tabu_warnings:
+                tabu_warnings.append(w)
         local_hits_used = [f"{c.silo}:{c.record_id}" for c in local_cards[:6]]
 
         people_repos: list[dict[str, str]] = []
@@ -107,7 +118,10 @@ class WalkingSkeletonEngine:
                     }
                 )
 
-        skeptic_caveats: list[str] = []
+        skeptic_caveats: list[str] = list(tabu_dropped)
+        if not q_tabu.passed:
+            ids = ", ".join(v["tabu_id"] for v in q_tabu.violations)
+            skeptic_caveats.append(f"Inbound query matched blocked TabuGate pattern(s): {ids}; follow guardrails.")
         # Prioritize dedicated skeptic_falsifier caveats first
         for f in sorted(external_findings, key=lambda x: 0 if x.expert_name == "skeptic_falsifier" else 1):
             for c in f.caveats:
@@ -116,7 +130,7 @@ class WalkingSkeletonEngine:
         if plan.experts_to_run and not skeptic_caveats:
             skeptic_caveats.append(
                 f"External escalation ({', '.join(plan.experts_to_run)}) returned zero external caveats; "
-                "external claims remain UNKNOWN until M5 bespoke-minicheck airlock verifies primary sources."
+                "external claims remain UNKNOWN until M5 entailment airlock verifies primary sources."
             )
         if any(c.epistemic_state == "SUPERSEDED" for c in local_cards[:5]):
             skeptic_caveats.append("Matched local record is SUPERSEDED/RETRACTED; do not rely on it without verifying newer evidence.")
@@ -139,12 +153,12 @@ class WalkingSkeletonEngine:
         elif external_findings:
             next_experiment = (
                 f"Pass top {min(5, len(external_findings))} live external findings through M5 Claimify + "
-                f"bespoke-minicheck:7b entailment airlock before admitting to living_inventory.db."
+                f"Apache-2.0 entailment airlock before admitting to living_inventory.db."
             )
         else:
             next_experiment = (
                 f"Execute live external scouts ({', '.join(plan.experts_to_run)}) under local model '{plan.local_model}' "
-                "and pass findings through M5 bespoke-minicheck:7b entailment gate."
+                "and pass findings through M5 entailment airlock gate."
             )
 
         ext_web_anchors = [f.provenance for f in external_findings if f.provenance.source_uri.startswith("https://")]

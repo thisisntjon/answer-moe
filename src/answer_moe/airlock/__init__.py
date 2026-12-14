@@ -9,6 +9,11 @@ from answer_moe.airlock.claimify_verify import (
     verify_candidates_batch,
 )
 from answer_moe.airlock.inventory_db import BiTemporalInventoryWriter
+from answer_moe.airlock.math_verify import (
+    MathGateOutcome,
+    is_sympy_available,
+    verify_candidate_math_assertions,
+)
 from answer_moe.airlock.pipeline import AirlockBatchReport, SingleWriterAirlock
 from answer_moe.airlock.wiki_compiler import DEFAULT_WIKI_DIR, compile_wiki
 
@@ -22,9 +27,12 @@ __all__ = [
     "CandidateInput",
     "ClaimifyAtom",
     "LocalCAS",
+    "MathGateOutcome",
     "SingleWriterAirlock",
     "compile_wiki",
     "detect_referential_ambiguity",
+    "is_sympy_available",
+    "verify_candidate_math_assertions",
     "verify_candidates_batch",
     "write_quarantine_receipt",
 ]

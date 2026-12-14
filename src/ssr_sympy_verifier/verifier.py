@@ -15,9 +15,32 @@ import sympy as sp
 MAX_EXPR_CHARS = 400
 MAX_AST_NODES = 128
 MAX_EXPONENT = 200.0
+MAX_EXP_ARG = 700.0
+MAX_INT_BITS = 4096
 MAX_FACTORIAL_ARG = 200
 MAX_STIRLING_N = 100
 MAX_BINOMIAL_ABS = 500
+
+
+def _check_magnitude(val: sp.Expr) -> sp.Expr:
+    if val in (sp.oo, -sp.oo, sp.zoo, sp.nan) or val.is_finite is False:
+        raise ValueError("Non-finite expression disallowed in math verifier")
+    if isinstance(val, sp.Integer):
+        if abs(int(val)).bit_length() > MAX_INT_BITS:
+            raise ValueError(f"Integer magnitude exceeds {MAX_INT_BITS}-bit safety limit")
+    elif isinstance(val, sp.Rational):
+        if abs(int(val.p)).bit_length() > MAX_INT_BITS or abs(int(val.q)).bit_length() > MAX_INT_BITS:
+            raise ValueError(f"Rational magnitude exceeds {MAX_INT_BITS}-bit safety limit")
+    return val
+
+
+def _safe_exp(x: sp.Expr) -> sp.Expr:
+    if not x.is_number:
+        raise ValueError("exp requires a numeric argument")
+    re_val = float(sp.re(x).evalf())
+    if not math.isfinite(re_val) or abs(re_val) > MAX_EXP_ARG:
+        raise ValueError(f"exp argument magnitude > {int(MAX_EXP_ARG)} disallowed")
+    return _check_magnitude(sp.exp(x))
 
 
 def _bounded_int(val: sp.Expr, name: str) -> int:
@@ -66,7 +89,7 @@ SAFE_FUNCS: dict[str, Any] = {
     "asin": sp.asin,
     "acos": sp.acos,
     "atan": sp.atan,
-    "exp": sp.exp,
+    "exp": _safe_exp,
     "log": sp.log,
     "ln": sp.log,
     "factorial": _safe_factorial,
@@ -124,6 +147,10 @@ def _validate_ast(expr: str) -> ast.Expression:
             # In Python bool is a subclass of int; explicitly reject booleans too.
             if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
                 raise ValueError(f"Non-numeric constant disallowed: {type(node.value).__name__}")
+            if isinstance(node.value, float) and not math.isfinite(node.value):
+                raise ValueError("Non-finite float constant disallowed")
+            if isinstance(node.value, int) and abs(node.value).bit_length() > MAX_INT_BITS:
+                raise ValueError(f"Integer constant exceeds {MAX_INT_BITS}-bit safety limit")
     return tree
 
 
@@ -146,27 +173,53 @@ def _eval_node(node: ast.AST) -> sp.Expr:
         left = _eval_node(node.left)
         right = _eval_node(node.right)
         if isinstance(node.op, ast.Add):
-            return left + right
+            return _check_magnitude(left + right)
         if isinstance(node.op, ast.Sub):
-            return left - right
+            return _check_magnitude(left - right)
         if isinstance(node.op, ast.Mult):
-            return left * right
+            return _check_magnitude(left * right)
         if isinstance(node.op, ast.Div):
-            return left / right
+            if right == 0:
+                raise ValueError("Division by zero disallowed")
+            return _check_magnitude(left / right)
         if isinstance(node.op, ast.FloorDiv):
-            return sp.floor(left / right)
+            if right == 0:
+                raise ValueError("Floor division by zero disallowed")
+            return _check_magnitude(sp.floor(left / right))
         if isinstance(node.op, ast.Mod):
-            return sp.Mod(left, right)
+            if right == 0:
+                raise ValueError("Modulo by zero disallowed")
+            return _check_magnitude(sp.Mod(left, right))
         if isinstance(node.op, ast.Pow):
-            if right.is_number and abs(float(right.evalf())) > MAX_EXPONENT:
+            if not right.is_number:
+                raise ValueError("Non-numeric exponent disallowed")
+            try:
+                exp_val = float(right.evalf())
+            except TypeError as exc:
+                raise ValueError("Complex exponent disallowed") from exc
+            if not math.isfinite(exp_val) or abs(exp_val) > MAX_EXPONENT:
                 raise ValueError(f"Exponent magnitude > {int(MAX_EXPONENT)} disallowed")
-            return left**right
+            if isinstance(left, sp.Integer):
+                base_int = abs(int(left))
+                if base_int > 1 and abs(exp_val) * max(base_int.bit_length() - 1, 1) > MAX_INT_BITS:
+                    raise ValueError(f"Power result exceeds {MAX_INT_BITS}-bit safety limit")
+            elif isinstance(left, sp.Rational):
+                max_bits = max(abs(int(left.p)).bit_length(), abs(int(left.q)).bit_length(), 1)
+                if abs(exp_val) * max_bits > MAX_INT_BITS:
+                    raise ValueError(f"Power result exceeds {MAX_INT_BITS}-bit safety limit")
+            elif left.is_number:
+                base_abs = abs(complex(left.evalf()))
+                if not math.isfinite(base_abs):
+                    raise ValueError("Non-finite power base disallowed")
+                if base_abs > 1.0 and abs(exp_val) * math.log2(base_abs) > MAX_INT_BITS:
+                    raise ValueError(f"Power result exceeds {MAX_INT_BITS}-bit safety limit")
+            return _check_magnitude(left**right)
     if isinstance(node, ast.Call):
         fn = SAFE_FUNCS[node.func.id]
         if not callable(fn):
             raise ValueError(f"Constant {node.func.id!r} is not callable")
         args = [_eval_node(a) for a in node.args]
-        return sp.sympify(fn(*args))
+        return _check_magnitude(sp.sympify(fn(*args)))
     raise ValueError(f"Unsupported AST node: {type(node).__name__}")
 
 
@@ -197,8 +250,10 @@ def verify_math_assertion(
 ) -> MathCheckResult:
     """Verify lhs == rhs symbolically or numerically within tolerance under strict AST sandbox."""
     try:
-        l_expr = evaluate_safe_expr(lhs)
-        r_expr = evaluate_safe_expr(rhs)
+        if not (math.isfinite(rel_tol) and rel_tol >= 0.0 and math.isfinite(abs_tol) and abs_tol >= 0.0):
+            raise ValueError("Tolerances must be finite and non-negative")
+        l_expr = _check_magnitude(evaluate_safe_expr(lhs))
+        r_expr = _check_magnitude(evaluate_safe_expr(rhs))
         diff_sym = sp.simplify(l_expr - r_expr)
         if diff_sym == 0:
             return MathCheckResult(
@@ -211,7 +266,21 @@ def verify_math_assertion(
             )
         l_num = float(l_expr.evalf(30))
         r_num = float(r_expr.evalf(30))
+        if not (math.isfinite(l_num) and math.isfinite(r_num)):
+            return MathCheckResult(
+                lhs=lhs,
+                rhs=rhs,
+                passed=False,
+                error="Non-finite numeric evaluation disallowed (overflow/inf/nan)",
+            )
         adiff = abs(l_num - r_num)
+        if not math.isfinite(adiff):
+            return MathCheckResult(
+                lhs=lhs,
+                rhs=rhs,
+                passed=False,
+                error="Non-finite numeric difference disallowed",
+            )
         ok = math.isclose(l_num, r_num, rel_tol=rel_tol, abs_tol=abs_tol)
         return MathCheckResult(
             lhs=lhs,

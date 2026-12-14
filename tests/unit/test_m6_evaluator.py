@@ -39,15 +39,15 @@ def test_m6_standalone_paired_nad_without_gpu(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(
-    not has_local_gpu_rack(required_models=("qwen2.5:3b",)),
-    reason="Local qwen2.5:3b GPU runtime not configured",
+    not has_local_gpu_rack(required_models=("qwen3:8b",)),
+    reason="Local Apache-2.0 qwen3:8b GPU runtime not configured",
 )
 def test_m6_live_paired_nad_beats_bare_llm_baseline(tmp_path: Path) -> None:
-    """Live paired NAD proof: grounded Answer-Finder MoE vs bare local qwen2.5:3b parametric knowledge."""
+    """Live paired NAD proof: grounded Answer-Finder MoE vs bare local Apache-2.0 qwen3:8b parametric knowledge."""
     report = evaluate_paired_nad(
         tasks=DEFAULT_NAD_BENCHMARK,
         use_live_llm_baseline=True,
-        baseline_model="qwen2.5:3b",
+        baseline_model="qwen3:8b",
         log_dir=tmp_path / "eval_logs",
     )
     assert report.passed is True, f"Expected positive NAD lift, got {report}"
@@ -178,13 +178,16 @@ def test_m6_sleep_worker_ttl_contradiction_and_zero_nad_pruner(tmp_path: Path) -
     assert report.report_path is not None and Path(report.report_path).exists()
     assert (wiki_dir / "INDEX.md").exists()
 
-    # Verify REC-UNUSED-01 is soft-expired in DB and absent from active FTS5, while REC-USEFUL-01 stays active
+    # Verify REC-UNUSED-01 is soft-expired with explicit superseded_by marker and absent from active FTS5
     con = sqlite3.connect(db_path)
     con.row_factory = sqlite3.Row
     try:
-        u_row = con.execute("SELECT expired_at, epistemic_state FROM verified_records WHERE record_id = 'REC-UNUSED-01'").fetchone()
+        tbls = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        assert "retrieval_telemetry" in tbls
+        u_row = con.execute("SELECT expired_at, epistemic_state, superseded_by FROM verified_records WHERE record_id = 'REC-UNUSED-01'").fetchone()
         assert u_row["expired_at"] is not None
         assert u_row["epistemic_state"] == "SUPERSEDED"
+        assert u_row["superseded_by"] == "EVICTED_ZERO_NAD"
         k_row = con.execute("SELECT expired_at FROM verified_records WHERE record_id = 'REC-USEFUL-01'").fetchone()
         assert k_row["expired_at"] is None
     finally:
@@ -193,3 +196,53 @@ def test_m6_sleep_worker_ttl_contradiction_and_zero_nad_pruner(tmp_path: Path) -
     living = LivingInventoryAdapter(db_path=db_path)
     assert all(c.record_id != "REC-UNUSED-01" for c in living.search("Unused Fact Beta"))
     assert any(c.record_id == "REC-USEFUL-01" for c in living.search("Tool Alpha RTX 4070"))
+
+
+def test_m6_nad01_lifted_to_1_00_and_held_out_cpu_retrieval_generalizes(tmp_path: Path) -> None:
+    """Verify NAD-01 reaches 1.00 without rubric weakening AND generalizes across 4 held-out Tabu queries."""
+    from answer_moe.contracts import QuerySpec
+
+    db_path = tmp_path / "fresh_living.db"
+    seed_from_starter_json(db_path=db_path)
+    engine = WalkingSkeletonEngine(retriever=FederatedRetriever(living_db=db_path), live_external=False)
+    report = evaluate_paired_nad(tasks=DEFAULT_NAD_BENCHMARK, engine=engine, use_live_llm_baseline=False, log_dir=None)
+    by_id = {r.task_id: r for r in report.results}
+    assert by_id["NAD-01-TABU-WRITING"].moe_score == 1.0, f"Expected NAD-01 == 1.0, got {by_id['NAD-01-TABU-WRITING']}"
+    assert report.mean_moe_score == 1.0
+
+    # Held-out CPU retrieval generalization checks (queries absent from DEFAULT_NAD_BENCHMARK)
+    held_out = [
+        ("How should we handle stale append-only memory vaults and TTL eviction?", "TABU-MOE-08"),
+        ("What cl100k_base token budget limits prevent context rot stuffing?", "TABU-MOE-06"),
+        ("Should we build a learned dynamic router or homogeneous majority voting?", "TABU-MOE-03"),
+        ("Should generative LLM GraphRAG replace SQLite FTS5 as our default retrieval backbone?", "TABU-MOE-07"),
+    ]
+    for question, expected_tabu in held_out:
+        pkt = engine.ask(QuerySpec(question=question, allow_external=False))
+        assert any(expected_tabu in w for w in pkt.active_tabu_warnings), (
+            f"Held-out query missed {expected_tabu}: got {pkt.active_tabu_warnings}"
+        )
+
+
+def test_m6_v02_permissive_shootout_cpu_preflight_and_3hop_chains(tmp_path: Path) -> None:
+    """Verify new standalone 60-case Airlock + 8-task GBNF v0.2 shootout CPU preflight and 3-hop chains."""
+    from answer_moe.evaluator import load_v02_shootout_benchmark, run_cpu_preflight_shootout
+
+    bench = load_v02_shootout_benchmark()
+    assert bench["is_historical_v01_six_case_reproduction"] is False
+    assert len(bench["airlock_cases"]) == 60
+    assert len(bench["gbnf_tasks"]) == 8
+
+    hop_db = tmp_path / "hop_living.db"
+    res = run_cpu_preflight_shootout(tmp_db_path=hop_db)
+    assert res["passed"] is True, f"CPU preflight mismatches: {res['mismatches']}"
+    assert res["cpu_gated_checked"] == 20
+    # Verify 3-hop sequential supersession chains (v1 -> v2 -> v3)
+    assert res["multihop_superseded"]["V2-HOP-01A"] == []
+    assert res["multihop_superseded"]["V2-HOP-01B"] == ["V2-HOP-01A"]
+    assert res["multihop_superseded"]["V2-HOP-01C"] == ["V2-HOP-01B"]
+    assert res["multihop_superseded"]["V2-HOP-02B"] == ["V2-HOP-02A"]
+    assert res["multihop_superseded"]["V2-HOP-02C"] == ["V2-HOP-02B"]
+    writer = BiTemporalInventoryWriter(db_path=hop_db)
+    active_ids = {r["record_id"] for r in writer.query_active()}
+    assert active_ids == {"V2-HOP-01C", "V2-HOP-02C", "V2-HOP-03B", "V2-HOP-04B"}

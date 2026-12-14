@@ -18,6 +18,20 @@ def _safe_filename(ident: str) -> str:
     return "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in ident)[:100]
 
 
+def _yaml_scalar(value: Any) -> str:
+    """Safely encode a single-line YAML scalar preventing frontmatter breakout injection."""
+    if value is None:
+        return "null"
+    single = " ".join(str(value).replace("\r", " ").replace("\n", " ").split())
+    return json.dumps(single, ensure_ascii=False)
+
+
+def _blockquote(value: Any) -> str:
+    """Prefix every line of untrusted quote text with '> ' to prevent Markdown breakout."""
+    lines = str(value).replace("\r\n", "\n").replace("\r", "\n").splitlines() or [""]
+    return "\n".join(f"> {ln}" for ln in lines)
+
+
 def compile_wiki(
     *,
     db_path: Path = DEFAULT_LIVING_DB,
@@ -44,11 +58,11 @@ def compile_wiki(
         md = "\n".join(
             [
                 "---",
-                f"entity_id: {p['entity_id']}",
-                f"pillar: {p['pillar']}",
-                f"claim_truth: {p['claim_truth']}",
-                f"valid_at: {p['valid_at']}",
-                f"ttl_days: {p['ttl_days']}",
+                f"entity_id: {_yaml_scalar(p['entity_id'])}",
+                f"pillar: {_yaml_scalar(p['pillar'])}",
+                f"claim_truth: {_yaml_scalar(p['claim_truth'])}",
+                f"valid_at: {_yaml_scalar(p['valid_at'])}",
+                f"ttl_days: {int(p['ttl_days'])}",
                 f"stale: {str(stale).lower()}",
                 "---",
                 "",
@@ -73,19 +87,19 @@ def compile_wiki(
         md = "\n".join(
             [
                 "---",
-                f"record_id: {rec['record_id']}",
-                f"record_type: {rec['record_type']}",
-                f"memory_network: {rec['memory_network']}",
-                f"claim_truth: {rec['claim_truth']}",
-                f"epistemic_state: {rec['epistemic_state']}",
-                f"entailment_verdict: {rec['entailment_verdict']}",
-                f"valid_at: {rec['valid_at']}",
-                f"invalid_at: {rec['invalid_at'] or 'null'}",
-                f"superseded_by: {rec['superseded_by'] or 'null'}",
-                f"ttl_days: {rec['ttl_days']}",
+                f"record_id: {_yaml_scalar(rec['record_id'])}",
+                f"record_type: {_yaml_scalar(rec['record_type'])}",
+                f"memory_network: {_yaml_scalar(rec['memory_network'])}",
+                f"claim_truth: {_yaml_scalar(rec['claim_truth'])}",
+                f"epistemic_state: {_yaml_scalar(rec['epistemic_state'])}",
+                f"entailment_verdict: {_yaml_scalar(rec['entailment_verdict'])}",
+                f"valid_at: {_yaml_scalar(rec['valid_at'])}",
+                f"invalid_at: {_yaml_scalar(rec['invalid_at'])}",
+                f"superseded_by: {_yaml_scalar(rec['superseded_by'])}",
+                f"ttl_days: {int(rec['ttl_days'])}",
                 "---",
                 "",
-                f"# {rec['record_id']} ({rec['epistemic_state']})",
+                f"# {' '.join(str(rec['record_id']).split())} ({rec['epistemic_state']})",
                 "",
                 "## Claim (C)",
                 rec["statement"],
@@ -97,7 +111,7 @@ def compile_wiki(
                 rec["falsifier"],
                 "",
                 "## Verbatim Primary Evidence (E / S)",
-                f"> {rec['verbatim_quote']}",
+                _blockquote(rec["verbatim_quote"]),
                 "",
                 f"- **Primary Source:** {rec['source_uri']}",
                 f"- **CAS SHA-256:** `{rec['source_sha256']}`",
@@ -114,8 +128,8 @@ def compile_wiki(
         md = "\n".join(
             [
                 "---",
-                f"tabu_id: {t['tabu_id']}",
-                f"severity: {t['severity']}",
+                f"tabu_id: {_yaml_scalar(t['tabu_id'])}",
+                f"severity: {_yaml_scalar(t['severity'])}",
                 "---",
                 "",
                 f"# {t['tabu_id']} — {t['name']}",

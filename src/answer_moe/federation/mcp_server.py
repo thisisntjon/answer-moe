@@ -86,9 +86,14 @@ def airlock_ingest_claim(
     scope: str = "Reported primary source span; unverified locally.",
     falsifier: str = "Independent replication or newer contradicting source.",
     topic_key: Optional[str] = None,
+    math_assertions: Optional[list[list[str]]] = None,
 ) -> dict[str, Any]:
-    """Single-writer M5 Airlock gate: CAS archive -> Claimify abstention -> bespoke-minicheck:7b -> bi-temporal DB."""
+    """Single-writer M5 Airlock gate: URI -> Claimify -> Chamber 3a SymPy -> GPU entailment -> CAS -> bi-temporal DB."""
     from answer_moe.airlock import CandidateInput, SingleWriterAirlock
+
+    parsed_math: tuple[tuple[str, str], ...] = ()
+    if math_assertions:
+        parsed_math = tuple(tuple(str(x) for x in pair) for pair in math_assertions)  # type: ignore[assignment]
 
     airlock = SingleWriterAirlock()
     report = airlock.process_candidates(
@@ -102,6 +107,7 @@ def airlock_ingest_claim(
                 scope=scope,
                 falsifier=falsifier,
                 topic_key=topic_key,
+                math_assertions=parsed_math,
             )
         ]
     )
@@ -110,6 +116,9 @@ def airlock_ingest_claim(
         "item_id": verdict.item_id,
         "decision": verdict.decision,
         "entailment_verdict": verdict.entailment_verdict,
+        "verifier_name": verdict.verifier_name,
+        "math_verified": verdict.math_verified,
+        "math_checks": list(verdict.math_checks),
         "reason": verdict.reason,
         "admitted": report.admitted,
         "abstained": report.abstained,
